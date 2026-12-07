@@ -65,6 +65,25 @@
 - Voces: todo personaje de roleplay tiene voz de hombre o de mujer; si el nombre no lo dice (Agente, Officer Brown), se elige una fija por personaje en vez de usar la voz de Oliver.
 - Correcciones de contenido: «sílabas», people/persons, consignas de backshift y futuro perfecto. Numeración de roleplays sin huecos.
 
+## 1.19.0 — camino definitivo, logo nuevo y el arte de conversar
+**Camino (diseño definitivo)**
+- Nodos con forma de moneda y canto, íconos propios por tipo (guía, lección, escucha, práctica, roleplay, cuento, postal, repaso, repaso de etapa) y un candado en lo bloqueado.
+- La línea es una curva suave: lo recorrido se pinta del color de la sección y lo que falta queda punteado.
+- Cartel fijo arriba con la sección que estás mirando, su avance y la guía de la sección (sus unidades).
+- Encabezado por etapa (A1 «Primeros pasos» … C1 «Como en casa») con su meta, el avance y «Saltar con una prueba».
+- Al tocar un nodo se abre una tarjeta con qué es y el botón para empezar o repasar. El paso que toca tiene un aro que gira y el cartel «Seguí acá»; si te alejás, un botón te lleva de vuelta.
+- Colores por sección de la paleta de la app (verde, terracota, celeste, dorado, lila, rosa), en claro y oscuro. Adornos sutiles a los costados.
+- Tipografía de marca Fraunces en los títulos.
+
+**Logo**
+- Ícono nuevo de la app con letras: «Crioll» en crema y «English» en dorado sobre verde, con la i coronada por un sol. Íconos adaptativos de Android y favicon.
+
+**Conversar (unidades nuevas)**
+- Arrancar una charla (A2): romper el hielo, presentarte, preguntas para conocer a alguien y cerrar con onda.
+- Preguntas de todo tipo (B1): indirectas y amables, por el sujeto (Who called?), con preposición al final, question tags, preguntas negativas, how often / how far / what kind / which.
+- Mantener la charla (B1): la regla de oro (respuesta + algo más + pregunta), preguntas de seguimiento, reacciones, me too / me neither, cambiar de tema y despedirse.
+- Cada una con diálogo desglosado, 12 expresiones, más de 50 ejercicios, 2 llamadas con Oliver y su sección en el camino con roleplays y postal.
+
 ## 1.18.0 — el camino, los cuentos y la gran revisión
 **Camino**
 - Camino nuevo con nodos (diseño provisorio: círculos y línea): 33 secciones de A1 a C1, cada una con una meta comunicativa, que reúnen las 57 unidades. Los ejercicios de siempre son los nodos de lección: no se perdió ninguno.

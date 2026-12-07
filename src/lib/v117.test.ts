@@ -67,11 +67,12 @@ describe('v1.17 camino', () => {
 });
 
 describe('v1.17 intermedio y cuentos', () => {
-  it('hay 33 secciones y cada una tiene su cuento con análisis completo', () => {
-    expect(SECTIONS.length).toBe(33);
+  it('hay 36 secciones y los 33 cuentos están repartidos, cada uno con análisis completo', () => {
+    expect(SECTIONS.length).toBe(36);
+    expect(SECTIONS.filter((x) => x.story).length).toBe(33);
     const used = new Set<string>();
     for (const s of SECTIONS) {
-      expect(s.story, s.id).toBeDefined();
+      if (!s.story) continue;
       expect(used.has(s.story!), `${s.story} repetido`).toBe(false);
       used.add(s.story!);
       const st = FREE_STORIES.find((x) => x.id === s.story)!;

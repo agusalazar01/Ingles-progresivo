@@ -14,7 +14,7 @@ export interface Theme {
 
 export const THEMES: Theme[] = [
   { id: 'basics', title: 'Lo básico', desc: 'to be, pronombres, artículos y plurales, there is/are', units: ['to-be', 'pronouns', 'articles-plurals', 'there-is', 'ctx-family'] },
-  { id: 'questions', title: 'Preguntas', desc: 'palabras interrogativas y el orden de la pregunta · situación: saludos y charla rápida', units: ['questions', 'ctx-greetings'] },
+  { id: 'questions', title: 'Preguntas', desc: 'palabras interrogativas, el orden de la pregunta y preguntas de todo tipo · situaciones: saludos, arrancar y mantener una charla', units: ['questions', 'ctx-greetings', 'ctx-starters', 'ctx-questions', 'ctx-keepgoing'] },
   { id: 'present', title: 'Presente', desc: 'los 4 presentes (simple, continuo, perfecto y perfecto continuo) y can · situaciones: pedir en el café, el laburo', units: ['pres-simple', 'pres-cont', 'can', 'pres-perfect', 'pres-perf-cont', 'ctx-food', 'ctx-work', 'ctx-jobhunt'] },
   { id: 'past', title: 'Pasado', desc: 'los 4 pasados: simple, continuo, perfecto y perfecto continuo · situación: contar lo que pasó', units: ['past-simple', 'past-cont', 'past-perfect', 'past-perf-cont', 'ctx-stories'] },
   { id: 'future', title: 'Futuro', desc: 'los 4 futuros: will / going to, continuo, perfecto y perfecto continuo · situaciones: hacer planes, un día de playa', units: ['future', 'future-cont', 'future-perf', 'future-perf-cont', 'ctx-plans', 'ctx-beach'] },

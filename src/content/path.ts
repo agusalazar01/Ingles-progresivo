@@ -73,6 +73,10 @@ export const SECTIONS: PathSection[] = [
     postcard: pc('Footy', 'En Melbourne «footy» es el fútbol australiano (AFL), no el fútbol. En Sydney y Brisbane muchas veces es el rugby. Al fútbol se le dice «soccer».', 'Are you going to the footy?', '¿Vas al partido?'),
   },
   {
+    id: 'a2-talk', level: 'A2', title: 'Arrancá una charla', units: ['ctx-starters'], roleplays: ['66-making-small-talk', '97-meeting-your-supervisor'],
+    postcard: pc('El arte del small talk', 'En Australia es normal charlar con desconocidos: en la fila del café, en la parada del bus o con el cajero del súper. Se arranca con algo liviano («How\'s your day going?», «Lovely day, isn\'t it?») y nadie lo toma como raro.', "How's your day going?", '¿Cómo va tu día?'),
+  },
+  {
     id: 'a2-2', level: 'A2', title: 'En el súper y el café', units: ['countables', 'ctx-food'], roleplays: ['33-ordering-coffee', '47-buying-groceries'], story: 'goat-dog-cow',
     postcard: pc('My shout', 'En el pub los australianos se turnan para pagar las rondas: «It\'s my shout» = invito yo. Si alguien te invitó, la próxima te toca a vos.', "It's my shout.", 'Invito yo.'),
   },
@@ -106,8 +110,16 @@ export const SECTIONS: PathSection[] = [
     postcard: pc('El bond', 'Al alquilar se paga un depósito («bond»), en general cuatro semanas de alquiler. No lo guarda el dueño: va a un organismo del estado y te lo devuelven al irte si la casa queda bien.', "Do I have to pay a bond?", '¿Tengo que pagar depósito?'),
   },
   {
+    id: 'b1-questions', level: 'B1', title: 'Preguntá de todo, en cualquier lado', units: ['ctx-questions'], roleplays: ['95-asking-about-transport', '99-asking-someone-to-repeat', '48-asking-where-products-are'],
+    postcard: pc('Preguntar no es molestar', 'Los australianos son muy directos pero amables: si no entendés, preguntá. «Sorry, could you say that again?» o «Sorry, what does arvo mean?» son preguntas de todos los días, y nadie se ofende.', 'Sorry, could you say that again?', 'Perdón, ¿me lo repetís?'),
+  },
+  {
     id: 'b1-2', level: 'B1', title: 'Cómo te sentís', units: ['ctx-feelings', 'future-cont'], roleplays: ['66-making-small-talk'], story: 'children-of-wax',
     postcard: pc('Yeah, nah', 'En Australia «Yeah, nah» significa «no» y «Nah, yeah» significa «sí». Lo que cuenta es la última palabra.', 'Yeah, nah, all good.', 'No, todo bien.'),
+  },
+  {
+    id: 'b1-keepgoing', level: 'B1', title: 'Mantené la charla', units: ['ctx-keepgoing'], roleplays: ['88-talking-about-your-experience', '151-someone-asks-you-an-unexpected-question'],
+    postcard: pc('Yeah, nah', 'Una de las frases más australianas: «Yeah, nah» quiere decir «no» (con onda), y «Nah, yeah» quiere decir «sí». Se usan para mostrar que escuchaste antes de contestar.', "Yeah, nah, I'm all good, thanks.", 'No, gracias, estoy bien.'),
   },
   {
     id: 'b1-3', level: 'B1', title: 'Resolvé problemas', units: ['phrasal-1', 'ctx-problems'], roleplays: ['28-having-a-problem-with-your-card', '12-dealing-with-a-problem-at-the-hostel'], story: 'anansi',

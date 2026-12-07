@@ -18,6 +18,12 @@ export const GLOSSARY: Record<string, GlossEntry> = {
   quitting: ['verbo', 'renunciando, dejando (quit)', "Apparently, he's quitting."],
   rumour: ['sustantivo', 'rumor', 'Rumour has it they are getting married.'],
   devil: ['sustantivo', "diablo (play devil's advocate = hacer de abogado del diablo)", "Just to play devil's advocate…"],
+  gloves: ['sustantivo', 'guantes', "Don't you have gloves?"],
+  stressful: ['adjetivo', 'estresante', 'That sounds stressful.'],
+  sunrise: ['sustantivo', 'amanecer, salida del sol', 'We start before sunrise.'],
+  quit: ['verbo', 'renunciar, dejar (quit, quit, quit)', 'I quit my job yesterday.'],
+  cafe: ['sustantivo', 'café (el lugar); también se escribe café', 'We work together at the cafe.'],
+  hiking: ['sustantivo', 'senderismo, caminatas', "I'm more into hiking."],
   // ── Australia ──
   arvo: ['australiano', 'la tarde (afternoon)', 'See you this arvo.', "Let's have a barbie in the arvo."],
   brekkie: ['australiano', 'desayuno (breakfast)', "Let's grab some brekkie.", 'Brekkie is on me.'],

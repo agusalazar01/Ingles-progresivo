@@ -19,6 +19,12 @@
 
 App para aprender inglés pensada para hispanohablantes. Cada tema se apoya en el anterior, y usa los métodos con más evidencia científica.
 
+## Novedades de la versión 1.19
+
+- **Camino con diseño definitivo:** nodos con forma de moneda e íconos propios, curva que se pinta a medida que avanzás, cartel fijo de la sección, encabezados por etapa y una tarjeta al tocar cada paso.
+- **Logo nuevo** de letras («Crioll» crema y «English» dorado sobre verde).
+- **Tres unidades para conversar:** arrancar una charla, preguntas de todo tipo y mantener la charla.
+
 ## Novedades de la versión 1.18
 
 - **Camino nuevo con nodos** (diseño provisorio: círculos y línea): 33 secciones de A1 a C1. Cada unidad tiene sus lecciones, una Escucha y una Práctica para afianzar; cada sección, roleplays, un cuento, una postal de Australia y un repaso final; cada nivel cierra con un Repaso de etapa. Se puede saltar un nivel con una prueba.
