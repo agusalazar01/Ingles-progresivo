@@ -19,6 +19,12 @@
 
 App para aprender inglés pensada para hispanohablantes. Cada tema se apoya en el anterior, y usa los métodos con más evidencia científica.
 
+## Novedades de la versión 1.20
+
+- **Tres cuentos nuevos** para las secciones de conversación, fábulas de Esopo en la traducción de V. S. Vernon Jones (1912, dominio público): *The Fox and the Stork* (A2), *The Wolf and the Lamb* y *The Fox and the Crow* (B1). Ahora las 36 secciones tienen su cuento.
+- **Camino escalonado de verdad:** cada unidad aparece después de lo que necesita saber (por ejemplo, el futuro antes de las compras y la comida, el estilo indirecto antes de las noticias), los cuentos van de más cortos a más largos dentro de cada nivel y ningún roleplay supera el nivel de su sección.
+- **Repaso espaciado e intercalado en el camino:** las prácticas y repasos traen siempre primero lo que fallaste o está vencido (ya no se pierde por azar) y suman ejercicios de secciones anteriores, para que lo viejo vuelva justo cuando está por olvidarse.
+
 ## Novedades de la versión 1.19
 
 - **Camino con diseño definitivo:** nodos con forma de moneda e íconos propios, curva que se pinta a medida que avanzás, cartel fijo de la sección, encabezados por etapa y una tarjeta al tocar cada paso.

@@ -2184,5 +2184,96 @@ export const FREE_STORIES: FreeStory[] = [
     "audio": null
    }
   ]
+ },
+ {
+  "id": "fox-stork",
+  "title": "The Fox And The Stork",
+  "author": "Esopo (traducción de V. S. Vernon Jones, 1912)",
+  "art": "",
+  "voice": "",
+  "license": "Dominio público",
+  "source": "Project Gutenberg (Aesop's Fables, #11339)",
+  "url": "https://www.gutenberg.org/ebooks/11339",
+  "pages": [
+   {
+    "text": "A Fox invited a Stork to dinner, at which the only fare provided was a large flat dish of soup.",
+    "img": null,
+    "audio": null
+   },
+   {
+    "text": "The Fox lapped it up with great relish, but the Stork with her long bill tried in vain to partake of the savoury broth. Her evident distress caused the sly Fox much amusement.",
+    "img": null,
+    "audio": null
+   },
+   {
+    "text": "But not long after the Stork invited him in turn, and set before him a pitcher with a long and narrow neck, into which she could get her bill with ease. Thus, while she enjoyed her dinner, the Fox sat by hungry and helpless, for it was impossible for him to reach the tempting contents of the vessel.",
+    "img": null,
+    "audio": null
+   }
+  ]
+ },
+ {
+  "id": "wolf-lamb",
+  "title": "The Wolf And The Lamb",
+  "author": "Esopo (traducción de V. S. Vernon Jones, 1912)",
+  "art": "",
+  "voice": "",
+  "license": "Dominio público",
+  "source": "Project Gutenberg (Aesop's Fables, #11339)",
+  "url": "https://www.gutenberg.org/ebooks/11339",
+  "pages": [
+   {
+    "text": "A Wolf came upon a Lamb straying from the flock, and felt some compunction about taking the life of so helpless a creature without some plausible excuse; so he cast about for a grievance and said at last, \"Last year, sirrah, you grossly insulted me.\"",
+    "img": null,
+    "audio": null
+   },
+   {
+    "text": "\"That is impossible, sir,\" bleated the Lamb, \"for I wasn't born then.\" \"Well,\" retorted the Wolf, \"you feed in my pastures.\" \"That cannot be,\" replied the Lamb, \"for I have never yet tasted grass.\"",
+    "img": null,
+    "audio": null
+   },
+   {
+    "text": "\"You drink from my spring, then,\" continued the Wolf. \"Indeed, sir,\" said the poor Lamb, \"I have never yet drunk anything but my mother's milk.\"",
+    "img": null,
+    "audio": null
+   },
+   {
+    "text": "\"Well, anyhow,\" said the Wolf, \"I'm not going without my dinner\": and he sprang upon the Lamb and devoured it without more ado.",
+    "img": null,
+    "audio": null
+   }
+  ]
+ },
+ {
+  "id": "fox-crow",
+  "title": "The Fox And The Crow",
+  "author": "Esopo (traducción de V. S. Vernon Jones, 1912)",
+  "art": "",
+  "voice": "",
+  "license": "Dominio público",
+  "source": "Project Gutenberg (Aesop's Fables, #11339)",
+  "url": "https://www.gutenberg.org/ebooks/11339",
+  "pages": [
+   {
+    "text": "A Crow was sitting on a branch of a tree with a piece of cheese in her beak when a Fox observed her and set his wits to work to discover some way of getting the cheese.",
+    "img": null,
+    "audio": null
+   },
+   {
+    "text": "Coming and standing under the tree he looked up and said, \"What a noble bird I see above me! Her beauty is without equal, the hue of her plumage exquisite. If only her voice is as sweet as her looks are fair, she ought without doubt to be Queen of the Birds.\"",
+    "img": null,
+    "audio": null
+   },
+   {
+    "text": "The Crow was hugely flattered by this, and just to show the Fox that she could sing she gave a loud caw.",
+    "img": null,
+    "audio": null
+   },
+   {
+    "text": "Down came the cheese, of course, and the Fox, snatching it up, said, \"You have a voice, madam, I see: what you want is wits.\"",
+    "img": null,
+    "audio": null
+   }
+  ]
  }
 ];

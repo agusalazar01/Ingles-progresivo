@@ -67,9 +67,9 @@ describe('v1.17 camino', () => {
 });
 
 describe('v1.17 intermedio y cuentos', () => {
-  it('hay 36 secciones y los 33 cuentos están repartidos, cada uno con análisis completo', () => {
+  it('hay 36 secciones y los 36 cuentos están repartidos, cada uno con análisis completo', () => {
     expect(SECTIONS.length).toBe(36);
-    expect(SECTIONS.filter((x) => x.story).length).toBe(33);
+    expect(SECTIONS.filter((x) => x.story).length).toBe(36);
     const used = new Set<string>();
     for (const s of SECTIONS) {
       if (!s.story) continue;
@@ -90,7 +90,7 @@ describe('v1.17 intermedio y cuentos', () => {
       for (const e of sd.exercises) if (e.kind === 'choice') expect(e.answer).toBeLessThan(e.options.length);
       for (const [frag] of sd.notes.flat()) expect(frag.length).toBeGreaterThan(0);
     }
-    expect(STORY_STUDIES.length).toBe(33);
+    expect(STORY_STUDIES.length).toBe(36);
   });
 
   it('cada unidad tiene su escucha y su práctica, y cada nivel cierra con un repaso de etapa', () => {

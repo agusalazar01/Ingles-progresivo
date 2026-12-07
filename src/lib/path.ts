@@ -181,27 +181,71 @@ export function listenItems(sec: PathSection, n = 10): RunnerItem[] {
     .slice(0, n);
 }
 
-/** Práctica: lo que te costó en la sección (errores y tarjetas vencidas); si no hay, ejercicios variados. */
+/** Unidades de las secciones anteriores (para mezclar repaso espaciado). */
+const earlierUnits = (sec: PathSection) => {
+  const i = SECTIONS.findIndex((x) => x.id === sec.id);
+  return i < 0 ? [] : SECTIONS.slice(0, i).flatMap((x) => x.units);
+};
+const unitOfKey = (k: string) => k.split(/[#@]/)[0];
+const hard = (id: string) => {
+  const u = unitById(id);
+  return [...stepItems(u, 'transform'), ...stepItems(u, 'build'), ...stepItems(u, 'fluency')];
+};
+
+/**
+ * Recuperación espaciada y mezclada de lo anterior: primero lo vencido o fallado de secciones previas
+ * (que es justo lo que está por olvidarse); si no hay, ejercicios difíciles de unidades ya vistas,
+ * con preferencia por las más recientes.
+ */
+export function earlierItems(sec: PathSection, n: number, s: AppState = getState()): RunnerItem[] {
+  if (n <= 0) return [];
+  const prev = earlierUnits(sec).filter((id) => isDone(s, id));
+  if (!prev.length) return [];
+  const set = new Set(prev);
+  const keys = [...dueKeys(s), ...Object.keys(s.errors)].filter((k) => set.has(unitOfKey(k)));
+  const out = shuffle([...new Set(keys)]).map(exerciseRef).filter((x): x is RunnerItem => !!x).slice(0, n);
+  const recent = prev.slice(-6);
+  for (let tries = 0; out.length < n && tries < n * 4; tries++) {
+    const pool = hard(Math.random() < 0.7 ? recent[Math.floor(Math.random() * recent.length)] : prev[Math.floor(Math.random() * prev.length)]);
+    const it = pool[Math.floor(Math.random() * pool.length)];
+    if (it && !out.some((o) => o.exercise.prompt === it.exercise.prompt)) out.push(it);
+  }
+  return out;
+}
+
+const uniq = (items: RunnerItem[]) => {
+  const seen = new Set<string>();
+  return items.filter((it) => (seen.has(it.exercise.prompt) ? false : (seen.add(it.exercise.prompt), true)));
+};
+
+/**
+ * Práctica: primero lo que te costó (errores y tarjetas vencidas, nunca se descartan por azar),
+ * después 2 de secciones anteriores (repaso espaciado e intercalado) y el resto, ejercicios de producción.
+ */
 export function practiceItems(sec: PathSection, n = 10): RunnerItem[] {
   const s = getState();
   const ids = new Set(sec.units);
-  const mine = (k: string) => ids.has(k.split(/[#@]/)[0]);
+  const mine = (k: string) => ids.has(unitOfKey(k));
   const keys = [
     ...sec.units.flatMap((u) => (s.missed?.[u] ?? []).map((m) => m.key)),
     ...Object.keys(s.errors).filter(mine),
     ...dueKeys(s).filter(mine),
   ];
-  const items = [...new Set(keys)].map(exerciseRef).filter((x): x is RunnerItem => !!x);
-  if (items.length < n)
-    for (const u of units(sec)) for (const st of ['transform', 'build', 'fluency'] as const) items.push(...stepItems(u, st));
-  return shuffle(items).slice(0, n);
+  const old = earlierItems(sec, Math.min(2, Math.floor(n / 4)), s);
+  const priority = [...new Set(keys)].map(exerciseRef).filter((x): x is RunnerItem => !!x).slice(0, n - old.length);
+  const fill = shuffle(units(sec).flatMap((u) => [...stepItems(u, 'transform'), ...stepItems(u, 'build'), ...stepItems(u, 'fluency')]));
+  const own = uniq([...priority, ...fill]).slice(0, n - old.length);
+  return shuffle(uniq([...own, ...old])).slice(0, n);
 }
 
-/** Repaso final: un poco de cada unidad, de los escalones más difíciles. */
+/** Repaso de sección: un poco de cada unidad, de los escalones más difíciles, y un cuarto de secciones anteriores. */
 export function reviewItems(sec: PathSection, n = 12): RunnerItem[] {
   const us = units(sec);
-  const per = Math.max(1, Math.ceil(n / us.length));
-  return shuffle(us.flatMap((u) => shuffle([...stepItems(u, 'transform'), ...stepItems(u, 'build'), ...stepItems(u, 'fluency')]).slice(0, per))).slice(0, n);
+  const old = earlierItems(sec, Math.round(n / 4));
+  const m = n - old.length;
+  const per = Math.max(1, Math.ceil(m / us.length));
+  const own = shuffle(us.flatMap((u) => shuffle([...stepItems(u, 'transform'), ...stepItems(u, 'build'), ...stepItems(u, 'fluency')]).slice(0, per))).slice(0, m);
+  return shuffle(uniq([...own, ...old])).slice(0, n);
 }
 
 export const REVIEW_PASS = 0.75;

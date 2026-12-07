@@ -65,6 +65,16 @@
 - Voces: todo personaje de roleplay tiene voz de hombre o de mujer; si el nombre no lo dice (Agente, Officer Brown), se elige una fija por personaje en vez de usar la voz de Oliver.
 - Correcciones de contenido: «sílabas», people/persons, consignas de backshift y futuro perfecto. Numeración de roleplays sin huecos.
 
+## 1.20.0 — camino escalonado y cuentos para conversar
+
+- Cuentos nuevos (Esopo, trad. V. S. Vernon Jones, Project Gutenberg #11339, dominio público): fox-stork → a2-talk, wolf-lamb → b1-questions, fox-crow → b1-keepgoing, cada uno con traducción, notas, preguntas, vocabulario y ejercicios.
+- Orden del camino revisado: los saludos en contexto pasan a la última sección de A1 (necesitan preguntas y presente continuo); «there is» va con el presente simple y las preposiciones con el vocabulario diario; el futuro (a2-3) va antes de comida y compras; noticias va después del estilo indirecto.
+- Cuentos reasignados para que crezcan en largo dentro de cada nivel.
+- Roleplays por encima del nivel reemplazados: a1-5 → 43, a2-talk → 21, a2-weather → 117, b1-keepgoing → 67.
+- `practiceItems`: prioriza errores, falladas y vencidas sin descartarlas al azar; suma 2 ejercicios de secciones anteriores (vencidos o difíciles, con preferencia por lo reciente).
+- `reviewItems`: un cuarto del repaso viene de secciones anteriores (repaso acumulativo intercalado).
+- Test nuevo `v120.test.ts`: requisitos en orden, nivel de roleplays, un cuento por sección sin repetir, cuentos que se alargan y repaso intercalado.
+
 ## 1.19.0 — camino definitivo, logo nuevo y el arte de conversar
 **Camino (diseño definitivo)**
 - Nodos con forma de moneda y canto, íconos propios por tipo (guía, lección, escucha, práctica, roleplay, cuento, postal, repaso, repaso de etapa) y un candado en lo bloqueado.

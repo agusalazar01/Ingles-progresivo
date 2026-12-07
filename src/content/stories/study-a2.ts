@@ -309,4 +309,33 @@ export const STUDIES_A2: StoryStudy[] = [
       fx('You should to see my larder.', ['You should see my larder.'], 'should + verbo sin to.'),
     ],
   },
+  {
+    storyId: 'fox-stork',
+    level: 'A2',
+    intro: 'El zorro invita a la cigüeña a cenar… y le sirve sopa en un plato playo. Después la cigüeña lo invita a él. Una fábula corta de Esopo sobre las invitaciones y el trato a los demás, ideal para la sección de arrancar charlas. Vas a ver **invite + persona + to**, el **pasado simple** y **could / it was impossible to**.',
+    es: [
+      'Un zorro invitó a una cigüeña a cenar, y lo único que sirvió fue un plato grande y playo de sopa.',
+      'El zorro se la tomó a lengüetazos con muchas ganas, pero la cigüeña, con su pico largo, intentaba en vano probar ese caldo tan rico. Ver lo mal que la pasaba le causó mucha gracia al zorro astuto.',
+      'Pero no mucho después, la cigüeña lo invitó a él, y le puso delante una jarra de cuello largo y angosto, donde ella podía meter el pico sin problema. Así, mientras ella disfrutaba de su cena, el zorro se quedó sentado, con hambre y sin poder hacer nada, porque le era imposible alcanzar lo rico que había dentro de la jarra.',
+    ],
+    notes: [
+      [['invited a Stork to dinner', 'invitó a una cigüeña a cenar (invite + persona + to)'], ['the only fare provided', 'lo único que se sirvió (fare = comida, antiguo)'], ['a large flat dish', 'un plato grande y playo']],
+      [['lapped it up', 'se la tomó a lengüetazos'], ['with great relish', 'con muchas ganas'], ['tried in vain', 'intentó en vano'], ['the savoury broth', 'el caldo sabroso'], ['caused the sly Fox much amusement', 'le causó mucha gracia al zorro astuto']],
+      [['invited him in turn', 'lo invitó a él (le devolvió la invitación)'], ['set before him', 'le puso delante'], ['a pitcher with a long and narrow neck', 'una jarra de cuello largo y angosto'], ['with ease', 'sin problema'], ['while she enjoyed her dinner', 'mientras ella disfrutaba de la cena'], ['it was impossible for him to reach', 'le era imposible alcanzar']],
+    ],
+    questions: [
+      { after: 0, prompt: '¿Qué le sirve el zorro a la cigüeña?', options: ['Sopa en un plato playo', 'Carne en una jarra', 'Pescado'], answer: 0, why: '«a large flat dish of soup».' },
+      { after: 1, prompt: '¿Por qué la cigüeña no puede comer?', options: ['Tiene el pico largo y el plato es playo', 'No le gusta la sopa', 'El zorro se la saca'], answer: 0, why: '«the Stork with her long bill tried in vain».' },
+      { after: 2, prompt: '¿Qué hace la cigüeña después?', options: ['Lo invita y le sirve en una jarra angosta', 'No lo vuelve a ver', 'Le pide perdón'], answer: 0, why: '«set before him a pitcher with a long and narrow neck».' },
+    ],
+    vocab: [['invite', 'invitar'], ['dinner', 'cena'], ['dish', 'plato'], ['soup / broth', 'sopa / caldo'], ['bill (de pájaro)', 'pico'], ['in vain', 'en vano'], ['in turn', 'a su vez, devolviendo'], ['reach', 'alcanzar']],
+    exercises: [
+      ch('El zorro invitó a la cigüeña a cenar →', ['The Fox invited the Stork to dinner.', 'The Fox invited the Stork for to dinner.', 'The Fox invite the Stork to dinner yesterday.'], 0, 'invite + persona + to + comida.'),
+      ch('Le era imposible alcanzar la comida →', ['It was impossible for him to reach the food.', 'It was impossible him reach the food.', 'He was impossible to reach the food.'], 0, 'It was impossible for + persona + to.'),
+      ty('The Stork tried in ___ to eat the soup.', ['vain'], 'in vain = en vano.'),
+      ty('She could get her bill in with ___.', ['ease'], 'with ease = sin problema.'),
+      tf('The Stork invites the Fox to dinner.', 'Pasalo a pasado', ['The Stork invited the Fox to dinner.'], 'invite → invited.'),
+      fx('While she was enjoying her dinner, the Fox sit by hungry.', ['While she was enjoying her dinner, the Fox sat by hungry.'], 'sit → sat (pasado).'),
+    ],
+  },
 ];
