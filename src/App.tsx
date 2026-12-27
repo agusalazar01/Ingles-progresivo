@@ -19,6 +19,9 @@ import { Structures } from './screens/Structures';
 import { Expressions } from './screens/Expressions';
 import { Roleplays, ScriptedCall } from './screens/Roleplays';
 import { Tutor } from './screens/Tutor';
+import { Sentences, Speak } from './screens/Hubs';
+import { Talk } from './screens/Talk';
+import { ReadAloud } from './screens/ReadAloud';
 import { callById } from './content/calls';
 import { unitById } from './content/curriculum';
 import { callToRoleplay } from './lib/roleplay';
@@ -61,12 +64,16 @@ export type Route =
   | { name: 'call'; callId?: string; unitId?: string; free?: boolean; script?: import('./content/calls').CallScript }
   | { name: 'roleplays'; startId?: string }
   | { name: 'tutor' }
+  | { name: 'speak' }
+  | { name: 'talk' }
+  | { name: 'read' }
+  | { name: 'sentences' }
   | { name: 'review'; keys: string[]; title: string };
 
-const TABS: { name: 'home' | 'path' | 'vocab' | 'call' | 'progress'; label: string; icon: string }[] = [
+const TABS: { name: 'home' | 'path' | 'vocab' | 'speak' | 'progress'; label: string; icon: string }[] = [
   { name: 'home', label: 'Hoy', icon: 'home' },
   { name: 'path', label: 'Camino', icon: 'path' },
-  { name: 'call', label: 'Roleplays', icon: 'masks' },
+  { name: 'speak', label: 'Hablar', icon: 'mic' },
   { name: 'vocab', label: 'Palabras', icon: 'words' },
   { name: 'progress', label: 'Progreso', icon: 'chart' },
 ];
@@ -80,7 +87,7 @@ export default function App() {
 
   // Historial para el botón «atrás»: cada pantalla vuelve a la anterior, no al menú ni afuera de la app.
   const [stack, setStack] = useState<Route[]>([]);
-  const TAB_NAMES = ['home', 'path', 'vocab', 'progress'];
+  const TAB_NAMES = ['home', 'path', 'vocab', 'speak', 'progress'];
   const go = (r: Route) => {
     if (r.name === 'home' && r.skipWelcome) setState(markActive);
     if (TAB_NAMES.includes(r.name)) setStack(r.name === 'home' ? [] : [{ name: 'home' }]);
@@ -248,6 +255,18 @@ export default function App() {
     case 'tutor':
       body = <Tutor onExit={back} onSettings={() => go({ name: 'settings', section: 'online' })} />;
       break;
+    case 'speak':
+      body = <Speak go={go} />;
+      break;
+    case 'talk':
+      body = <Talk onExit={back} />;
+      break;
+    case 'read':
+      body = <ReadAloud onExit={back} />;
+      break;
+    case 'sentences':
+      body = <Sentences go={go} onExit={back} />;
+      break;
     case 'structures':
       body = <Structures onExit={back} />;
       break;
@@ -270,7 +289,7 @@ export default function App() {
       body = isNew ? <Welcome go={go} /> : <Home go={go} />;
   }
 
-  const showTabs = ['home', 'path', 'vocab', 'progress'].includes(route.name) && !(route.name === 'home' && isNew);
+  const showTabs = ['home', 'path', 'vocab', 'speak', 'progress'].includes(route.name) && !(route.name === 'home' && isNew);
 
   return (
     <WordContext.Provider value={(w, sentence) => setWord({ word: w, sentence })}>
@@ -306,9 +325,9 @@ export default function App() {
           {TABS.map((t) => (
             <button
               key={t.name}
-              className={`${route.name === t.name ? 'active' : ''} ${t.name === 'call' ? 'tab-call' : ''}`}
+              className={`${route.name === t.name ? 'active' : ''} ${t.name === 'speak' ? 'tab-call' : ''}`}
               aria-current={route.name === t.name ? 'page' : undefined}
-              onClick={() => go(t.name === 'call' ? { name: 'roleplays' } : ({ name: t.name } as Route))}
+              onClick={() => go({ name: t.name } as Route)}
             >
               <span className="tab-icon">
                 <Icon name={t.icon} size={22} />

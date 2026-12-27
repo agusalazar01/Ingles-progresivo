@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { AiSettings, GenderVoiceSettings } from '../components/AiSettings';
 import { GroqSettings } from '../components/GroqSettings';
 import { BackButton } from '../components/BackButton';
@@ -7,6 +7,7 @@ import { ACCENT_LABEL, listVoices, openVoiceSettings, say, SYSTEM_VOICE, type Ac
 import { sfxCorrect } from '../lib/sfx';
 import { hapticCorrect } from '../lib/haptics';
 import { useBack } from '../lib/nav';
+import { readBackup, restoreBackup, saveBackup } from '../lib/backup';
 import { aiAvailable, packById } from '../lib/ai';
 import { APP_VERSION, BUILD } from '../lib/update';
 
@@ -18,7 +19,7 @@ const SECTIONS: { id: SettingsSection; icon: string; title: string; desc: string
   { id: 'ai', icon: '🤖', title: 'Voces', desc: 'Voz de los roleplays y de Oliver, y reconocimiento de voz, sin internet' },
   { id: 'online', icon: '🌐', title: 'IA con internet (opcional)', desc: 'Groq: entiende mejor en los roleplays y corrige como un profe. Sin internet sigue todo igual' },
   { id: 'study', icon: '📚', title: 'Estudio', desc: 'Palabras nuevas por sesión' },
-  { id: 'about', icon: 'ℹ️', title: 'Datos y acerca de', desc: 'Versión de la app y borrar el progreso' },
+  { id: 'about', icon: 'ℹ️', title: 'Datos y acerca de', desc: 'Copia de seguridad, versión y borrar el progreso' },
 ];
 
 /** Configuración: un menú con todas las opciones de la app, agrupadas por sección. */
@@ -181,8 +182,9 @@ function About() {
           Versión {APP_VERSION}
           {BUILD ? ` · compilación ${BUILD}` : ' · desarrollo'}
         </p>
-        <p className="small">Tu progreso y tus llamadas se guardan solo en este teléfono. Las voces funcionan sin internet: nada de lo que decís sale del teléfono.</p>
+        <p className="small">Tu progreso y tus llamadas se guardan solo en este teléfono. Las voces funcionan sin internet: lo que decís no sale del teléfono, salvo que prendas la IA con internet.</p>
       </div>
+      <BackupCard />
       <div className="card">
         <p className="card-title">Borrar el progreso</p>
         <p className="small">Borra unidades, repasos, palabras, errores y llamadas. Las voces descargadas se mantienen.</p>
@@ -196,6 +198,46 @@ function About() {
         </button>
       </div>
     </>
+  );
+}
+
+function BackupCard() {
+  const s = useAppState();
+  const file = useRef<HTMLInputElement>(null);
+  const [msg, setMsg] = useState('');
+  const save = async () => {
+    try {
+      setMsg(`Copia guardada en ${await saveBackup()}. Mandátela por correo o subila a Drive, así la tenés aunque pierdas el teléfono.`);
+    } catch (e) {
+      setMsg(String((e as Error).message ?? e));
+    }
+  };
+  const load = async (f?: File) => {
+    if (!f) return;
+    try {
+      const b = readBackup(await f.text());
+      const when = b.saved ? new Date(b.saved).toLocaleDateString('es-UY') : 'sin fecha';
+      if (!window.confirm(`Copia del ${when}: ${b.units} unidades completas y ${b.cards} repasos. ¿Reemplazar tu progreso actual?`)) return;
+      restoreBackup(b.state);
+      setMsg('Listo: recuperaste tu progreso.');
+    } catch (e) {
+      setMsg(String((e as Error).message ?? e));
+    }
+  };
+  return (
+    <div className="card">
+      <p className="card-title">Copia de seguridad</p>
+      <p className="small">Tu progreso vive solo en este teléfono. Guardalo en un archivo para no perderlo o pasarlo a otro.</p>
+      <p className="small">{s.backup ? `Última copia: ${new Date(s.backup).toLocaleDateString('es-UY')}` : 'Todavía no hiciste ninguna.'}</p>
+      <button className="primary" onClick={save}>
+        Guardar una copia
+      </button>
+      <button className="secondary" onClick={() => file.current?.click()}>
+        Recuperar desde una copia
+      </button>
+      <input ref={file} type="file" accept=".json,application/json,application/octet-stream,text/plain" hidden onChange={(e) => (load(e.target.files?.[0]), (e.target.value = ''))} />
+      {msg && <p className="small" role="status">{msg}</p>}
+    </div>
   );
 }
 

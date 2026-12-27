@@ -8,7 +8,7 @@ import { ROLEPLAYS } from '../content/roleplays/catalog';
 import { branchMatches, pickBranch, saidNo } from './call';
 import { patternExamples, pickByMeaning, type Candidate, type Embedder } from './semantic';
 import { synonymForms } from './understand';
-import { setState } from './store';
+import { setState, markDaily } from './store';
 
 export const pickLine = (s: string | string[] | undefined): string => (Array.isArray(s) ? s[Math.floor(Math.random() * s.length)] : (s ?? ''));
 
@@ -69,6 +69,8 @@ export function fixesFor(node: RNode, said: string): RFix[] {
 
 export function saveRoleplay(id: string, fixes: number, turns: number) {
   setState((s) => ({ ...s, roleplays: { ...(s.roleplays ?? {}), [id]: { date: new Date().toISOString(), fixes, turns } } }));
+  markDaily('speak');
+  markDaily('learn');
 }
 
 /**

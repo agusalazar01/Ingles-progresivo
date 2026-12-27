@@ -7,7 +7,8 @@
  * de los otros módulos.
  */
 import { COMBOS, CONNECTORS, STRUCTURES, type ComboPrompt, type Structure } from '../content/structures';
-import type { Exercise, Unit } from '../content/types';
+import { LEVELS, type Exercise, type Unit } from '../content/types';
+import { userLevel } from './progress';
 import type { RunnerItem } from '../components/ExerciseRunner';
 import { CONTRACTIONS } from '../content/glossary';
 import { EXTRA_WORDS } from '../content/structures-advanced';
@@ -178,6 +179,9 @@ export const ENOUGH = 5;
 /** Las estructuras se abren en orden: la siguiente cuando aprendiste 5 frases de la anterior. */
 export function unlocked(index: number): boolean {
   if (index === 0) return true;
+  // Lo de tu nivel del test (o menos) ya está abierto.
+  const me = userLevel(getState());
+  if (me && LEVELS.indexOf(STRUCTURES[index].level) <= LEVELS.indexOf(me)) return true;
   const prev = progressOf(STRUCTURES[index - 1]);
   return prev.started >= Math.min(ENOUGH, prev.total);
 }

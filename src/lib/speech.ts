@@ -205,7 +205,7 @@ const HOMOPHONES = [
 const SOUND: Record<string, string> = {};
 for (const g of HOMOPHONES) for (const w of g) SOUND[w] = g[0];
 
-function sameWord(a: string, b: string): boolean {
+export function sameWord(a: string, b: string): boolean {
   if (a === b || (SOUND[a] ?? a) === (SOUND[b] ?? b)) return true;
   // Una letra de diferencia en palabras largas (plural, -ed, un error de escucha): se da por entendida.
   if (a.length < 5 || b.length < 5 || Math.abs(a.length - b.length) > 1) return false;

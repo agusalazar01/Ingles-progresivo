@@ -756,6 +756,35 @@ class OliverAiPlugin : Plugin() {
         return f.absolutePath
     }
 
+    /** Guarda un texto en Descargas/CriollEnglish (la copia de seguridad del progreso). */
+    @PluginMethod
+    fun saveText(call: PluginCall) {
+        val name = (call.getString("name") ?: "criollenglish.json").replace(Regex("[^a-zA-Z0-9_. -]"), "_")
+        val text = call.getString("text") ?: return call.reject("Falta el texto")
+        try {
+            val bytes = text.toByteArray(Charsets.UTF_8)
+            val ret = JSObject()
+            if (Build.VERSION.SDK_INT >= 29) {
+                val values = android.content.ContentValues()
+                values.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name)
+                values.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/json")
+                values.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS + "/CriollEnglish")
+                val uri = context.contentResolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                    ?: throw IllegalStateException("No se pudo crear el archivo en Descargas")
+                val out = context.contentResolver.openOutputStream(uri) ?: throw IllegalStateException("No se pudo escribir el archivo")
+                out.use { it.write(bytes) }
+                ret.put("path", "Descargas/CriollEnglish/$name")
+            } else {
+                val f = File(context.getExternalFilesDir(null), name)
+                f.writeBytes(bytes)
+                ret.put("path", f.absolutePath)
+            }
+            call.resolve(ret)
+        } catch (e: Throwable) {
+            call.reject("No se pudo guardar la copia: ${e.message}")
+        }
+    }
+
     /**
      * Pule cada frase: saca el zumbido grave de las grabaciones caseras, suaviza el comienzo y el final
      * (sin clics) y aplica el volumen que elegiste (sin tocar el volumen del teléfono). Si el volumen
@@ -979,6 +1008,22 @@ class OliverAiPlugin : Plugin() {
      * Graba del micrófono hasta que dejás de hablar (o, en modo manual, hasta stopListening).
      * Devuelve el audio a 16 kHz desde un poco antes de la primera palabra, o null si no hablaste.
      */
+    private val earLock = Any()
+
+    /** Audio que crece sin encajonar cada muestra (cuatro minutos son casi 4 millones). */
+    private class Samples(initial: Int) {
+        var data = FloatArray(initial)
+        var size = 0
+        fun add(v: Float) {
+            if (size == data.size) data = data.copyOf(data.size * 2)
+            data[size++] = v
+        }
+    }
+
+    /** Medidas de la última grabación: segundos desde la primera hasta la última palabra y silencios de más de 2 s. */
+    @Volatile private var lastSecs = 0.0
+    @Volatile private var lastPauses = 0
+
     @SuppressLint("MissingPermission")
     private fun recordSpeech(maxMs: Long, silenceMs: Long, waitMs: Long, manual: Boolean): FloatArray? {
         val rate = 16000
@@ -994,7 +1039,9 @@ class OliverAiPlugin : Plugin() {
                 max(minBuf, chunk * 4),
             )
             rec.startRecording()
-            val audio = ArrayList<Float>(rate * 8)
+            val audio = Samples(rate * 16)
+            var firstVoice = 0L
+            var pauses = 0
             val buf = ShortArray(chunk)
             val start = SystemClock.elapsedRealtime()
             var noise = 0.0
@@ -1021,8 +1068,10 @@ class OliverAiPlugin : Plugin() {
                 val voiced = rms > max(0.012, noise * 3.0)
                 if (voiced) {
                     voicedChunks++
+                    if (started && now - lastVoice > 2000) pauses++
                     if (!started) {
                         started = true
+                        firstVoice = now
                         // Medio segundo antes de la primera palabra, para no comerse el comienzo.
                         speechStart = max(0, audio.size - n * 5)
                         notifyListeners("speechStart", JSObject())
@@ -1037,9 +1086,11 @@ class OliverAiPlugin : Plugin() {
                 if (now - start > maxMs) break
             }
             rec.stop()
+            lastSecs = if (started) (lastVoice - firstVoice) / 1000.0 else 0.0
+            lastPauses = pauses
             // Menos de 0,3 s de voz: fue un ruido, no una frase.
             if (!started || voicedChunks < 3) return null
-            return FloatArray(audio.size - speechStart) { audio[speechStart + it] }
+            return audio.data.copyOfRange(speechStart, audio.size)
         } finally {
             rec?.release()
         }
@@ -1054,6 +1105,36 @@ class OliverAiPlugin : Plugin() {
         return bb.array()
     }
 
+    /**
+     * Parte una grabación larga en tramos de hasta 25 s, cortando en el momento más silencioso
+     * (los modelos de reconocimiento andan mejor, y con mucha menos memoria, con audios cortos).
+     */
+    private fun pieces(x: FloatArray, rate: Int): List<FloatArray> {
+        val maxLen = rate * 25
+        val minLen = rate * 14
+        val win = rate / 5
+        val out = ArrayList<FloatArray>()
+        var from = 0
+        while (x.size - from > maxLen) {
+            var best = from + maxLen
+            var bestE = Double.MAX_VALUE
+            var i = from + minLen
+            while (i + win <= from + maxLen) {
+                var e = 0.0
+                for (k in i until i + win) e += x[k] * x[k]
+                if (e < bestE) {
+                    bestE = e
+                    best = i + win / 2
+                }
+                i += win / 2
+            }
+            out.add(x.copyOfRange(from, best))
+            from = best
+        }
+        if (x.size - from > rate / 4) out.add(x.copyOfRange(from, x.size))
+        return out
+    }
+
     private fun doListen(call: PluginCall) {
         val maxMs = (call.getInt("maxMs") ?: 15000).toLong()
         val silenceMs = (call.getInt("silenceMs") ?: 1100).toLong()
@@ -1061,6 +1142,8 @@ class OliverAiPlugin : Plugin() {
         val language = call.getString("language") ?: "English"
         // Modo manual: no corta por silencio; termina cuando tocás el micrófono (stopListening).
         val manual = call.getBoolean("manual", false) ?: false
+        // Grabación larga (exponer un tema, leer en voz alta): se transcribe por tramos.
+        val long = call.getBoolean("long", false) ?: false
         stopListen = false
         ioWork.execute {
             val recognizer = ear
@@ -1080,15 +1163,35 @@ class OliverAiPlugin : Plugin() {
                 notifyListeners("heard", JSObject())
                 val rz = recognizer ?: throw IllegalStateException("El reconocimiento de voz no está cargado")
                 step("entender lo que dijiste")
-                val stream = rz.createStream()
+                val said = StringBuilder()
                 try {
-                    if (earKind == "qwen3") stream.setOption("language", language)
-                    stream.acceptWaveform(samples, 16000)
-                    rz.decode(stream)
-                    ret.put("text", rz.getResult(stream).text.trim())
+                    val parts = if (long) pieces(samples, 16000) else listOf(samples)
+                    for (part in parts) {
+                        // Con candado: si salís de la pantalla mientras transcribe, el modelo no se libera a mitad de un tramo.
+                        synchronized(earLock) {
+                            if (ear !== rz) throw IllegalStateException("se cerró el reconocimiento de voz")
+                            val stream = rz.createStream()
+                            try {
+                                if (earKind == "qwen3") stream.setOption("language", language)
+                                stream.acceptWaveform(part, 16000)
+                                rz.decode(stream)
+                                val t = rz.getResult(stream).text.trim()
+                                if (t.isNotEmpty()) {
+                                    if (said.isNotEmpty()) said.append(' ')
+                                    said.append(t)
+                                }
+                            } finally {
+                                stream.release()
+                            }
+                        }
+                    }
+                    ret.put("text", said.toString())
                 } finally {
-                    stream.release()
                     stepDone()
+                }
+                if (long) {
+                    ret.put("secs", lastSecs)
+                    ret.put("pauses", lastPauses)
                 }
                 call.resolve(ret)
             } catch (e: Throwable) {
@@ -1188,12 +1291,14 @@ class OliverAiPlugin : Plugin() {
     }
 
     private fun releaseEar() {
-        try {
-            ear?.release()
-        } catch (_: Throwable) {
+        synchronized(earLock) {
+            try {
+                ear?.release()
+            } catch (_: Throwable) {
+            }
+            ear = null
+            earId = null
         }
-        ear = null
-        earId = null
     }
 
     override fun handleOnDestroy() {

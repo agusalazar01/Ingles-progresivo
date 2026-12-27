@@ -4,7 +4,7 @@ import { Icon } from '../components/ui';
 import { BackButton } from '../components/BackButton';
 import { useBack } from '../lib/nav';
 import { canListen, listenManual, say, stopSpeaking, type ManualListen } from '../lib/speech';
-import { setState, useAppState } from '../lib/store';
+import { markDaily, setState, useAppState } from '../lib/store';
 import { userLevel } from '../lib/progress';
 import type { Level } from '../content/types';
 import { chosenAi, listenManualWith, loadEarOnly, loadVoicePack, releaseCallAi, speakWith, stopPreview, tryVoice, type CallAi } from '../lib/ai';
@@ -40,7 +40,7 @@ export function Tutor({ onExit, onSettings }: { onExit: () => void; onSettings: 
   const back = () => (stage.v === 'pick' ? onExit() : (stopSpeaking(), setStage({ v: 'pick' })));
   useBack(true, back, 2);
 
-  if (stage.v === 'chat') return <Chat key={stage.topic.id + stage.level} topic={stage.topic} level={stage.level} onBack={back} onDone={(log) => setStage({ v: 'done', topic: stage.topic, level: stage.level, log })} />;
+  if (stage.v === 'chat') return <Chat key={stage.topic.id + stage.level} topic={stage.topic} level={stage.level} onBack={back} onDone={(log) => (markDaily('speak'), setStage({ v: 'done', topic: stage.topic, level: stage.level, log }))} />;
   if (stage.v === 'done') return <Summary topic={stage.topic} level={stage.level} log={stage.log} onAgain={() => setStage({ v: 'chat', topic: stage.topic, level: stage.level })} onBack={() => setStage({ v: 'pick' })} />;
 
   const ready = groqReady();

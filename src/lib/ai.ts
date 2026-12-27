@@ -19,6 +19,8 @@ interface OliverAiPlugin {
   cancelDownload(o: { id: string }): Promise<void>;
   remove(o: { id: string }): Promise<void>;
   readText(o: { id: string; name: string }): Promise<{ text: string }>;
+  /** Guarda un texto en Descargas/CriollEnglish (copia de seguridad). */
+  saveText(o: { name: string; text: string }): Promise<{ path: string }>;
   /** Corrector de textos (Proofread 200M de Google): devuelve el texto corregido. */
   proofread(o: { id: string; file?: string; text: string }): Promise<{ text: string; ms: number }>;
   unloadProofreader(): Promise<void>;
@@ -27,7 +29,7 @@ interface OliverAiPlugin {
   recordReference(o: { id: string; seconds: number }): Promise<{ seconds: number }>;
   stopSpeaking(): Promise<void>;
   loadEar(o: { id: string; kind?: string }): Promise<void>;
-  listen(o: { maxMs?: number; silenceMs?: number; waitMs?: number; language?: string; brain?: boolean; manual?: boolean }): Promise<{ text: string }>;
+  listen(o: { maxMs?: number; silenceMs?: number; waitMs?: number; language?: string; brain?: boolean; manual?: boolean; long?: boolean }): Promise<{ text: string; secs?: number; pauses?: number }>;
   stopListening(): Promise<void>;
   loadBrain(o: { id: string; file: string; system: string; temperature?: number; audio?: boolean; gpu?: boolean; earOnly?: boolean }): Promise<{ gpu?: boolean }>;
   /** Gemma 4: graba tu voz y responde en una sola pasada (la respuesta sale también por «token»). */
@@ -639,6 +641,18 @@ export function listenManualWith(ear: Pack, language = 'English') {
       }
     },
     done: run.then((r) => r.text).catch(() => ''),
+  };
+}
+
+/** Grabación larga (hasta unos minutos): se transcribe por partes al terminar y mide el tiempo hablado y los silencios. */
+export function listenLong(ear: Pack, maxSecs: number) {
+  const run = OliverAi.listen({ language: 'English', brain: ear.asr === 'brain', manual: true, long: true, maxMs: Math.round(maxSecs * 1000) });
+  run.catch(() => {});
+  return {
+    stop: async () => {
+      await OliverAi.stopListening().catch(() => {});
+      return run;
+    },
   };
 }
 

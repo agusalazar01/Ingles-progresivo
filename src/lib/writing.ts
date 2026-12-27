@@ -1,4 +1,5 @@
-import type { Level } from '../content/types';
+import { LEVELS, type Level } from '../content/types';
+import { userLevel } from './progress';
 import { WRITING, WRITING_LEVELS, type Genre, type WritingLesson } from '../content/writing';
 import { getState, setState, today, type AppState } from './store';
 
@@ -334,10 +335,12 @@ export function saveText(id: string, t: Omit<WritingText, 'date'>, index?: numbe
   });
 }
 
-/** Un nivel se abre cuando aprobaste 3 lecciones del anterior. */
+/** Un nivel se abre cuando aprobaste 3 lecciones del anterior o si el test te dio ese nivel o más. */
 export function levelOpen(s: AppState, level: Level): boolean {
   const i = WRITING_LEVELS.indexOf(level);
   if (i <= 0) return true;
+  const me = userLevel(s);
+  if (me && LEVELS.indexOf(level) <= LEVELS.indexOf(me)) return true;
   const prev = WRITING.filter((l) => l.level === WRITING_LEVELS[i - 1]);
   return prev.filter((l) => lessonPassed(s, l.id)).length >= 3;
 }
@@ -356,5 +359,9 @@ export function frequentErrors(s: AppState = getState()): { id: string; n: numbe
 
 /** El siguiente paso sugerido: la primera lección abierta sin aprobar. */
 export function nextLesson(s: AppState): WritingLesson | undefined {
-  return WRITING.find((l) => levelOpen(s, l.level) && !lessonPassed(s, l.id));
+  const pending = WRITING.filter((l) => levelOpen(s, l.level) && !lessonPassed(s, l.id));
+  // Se recomienda desde tu nivel (C1 practica con los textos más largos, los de B2).
+  const me = s.tests.at(-1)?.level;
+  const from = me ? Math.min(LEVELS.indexOf(me), LEVELS.indexOf(WRITING_LEVELS[WRITING_LEVELS.length - 1])) : 0;
+  return pending.find((l) => LEVELS.indexOf(l.level) >= from) ?? pending[0];
 }

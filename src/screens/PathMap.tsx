@@ -1,20 +1,20 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Route } from '../App';
 import { LEVEL_GOALS, SECTIONS, type PathSection } from '../content/path';
 import { unitById } from '../content/curriculum';
-import { ROLEPLAYS } from '../content/roleplays/catalog';
-import { FREE_STORIES } from '../content/stories/free';
-import type { Level } from '../content/types';
-import { Deco, PathIcon } from '../components/PathIcons';
-import { NODE_LABEL, levelStarts, markNode, nodeStates, sectionOpen, sectionRows, type NodeState, type PathNode, type PathRow } from '../lib/path';
+import { LEVELS, type Level } from '../content/types';
+import { PathIcon } from '../components/PathIcons';
+import { Prop, Scene } from '../components/Scenery';
+import { Icon } from '../components/ui';
+import { NODE_LABEL, currentNode, describeNode, levelStarts, markNode, nodeStates, routeForNode, sectionOpen, sectionRows, type NodeState, type PathNode, type PathRow } from '../lib/path';
 import { say } from '../lib/speech';
 import { useAppState } from '../lib/store';
 
 /** Geometría del camino. */
 const W = 340;
-const NODE_H = 94;
+const NODE_H = 98;
 const DIV_H = 70;
-const OFF = [0, 46, 74, 46, 0, -46, -74, -46];
+const OFF = [0, 52, 82, 52, 0, -52, -82, -52];
 
 const LEVEL_NAME: Record<Level, string> = {
   A1: 'Primeros pasos',
@@ -23,6 +23,9 @@ const LEVEL_NAME: Record<Level, string> = {
   B2: 'Hablo con soltura',
   C1: 'Como en casa',
 };
+
+/** El viaje: de casa a Australia. */
+const LEVEL_PLACE: Record<Level, string> = { A1: 'El campo', A2: 'Las sierras', B1: 'El mar', B2: 'El desierto rojo', C1: 'La ciudad' };
 
 /** Nodos especiales: llevan una etiqueta debajo para que se reconozcan de un vistazo. */
 const TAGGED = new Set(['roleplay', 'story', 'postcard', 'review', 'exam']);
@@ -63,35 +66,6 @@ function smooth(pts: { x: number; y: number }[]): string {
   return d;
 }
 
-/** Qué es cada nodo, en una línea, para la tarjeta que se abre al tocarlo. */
-function describe(n: PathNode, sec: PathSection): { title: string; text: string } {
-  const unit = n.unitId ? unitById(n.unitId) : undefined;
-  switch (n.kind) {
-    case 'guide':
-      return { title: unit!.title, text: 'La guía: qué es, cómo se arma y ejemplos con audio. Leela antes de practicar.' };
-    case 'lesson':
-      return { title: `${n.label} · ${unit!.title}`, text: 'Una lección corta. Con 4 seguidas bien, terminás antes.' };
-    case 'listen':
-      return { title: `Escucha · ${unit!.title}`, text: 'Dictados y oraciones para afinar el oído con lo de esta unidad.' };
-    case 'practice':
-      return { title: `Práctica · ${unit!.title}`, text: 'Lo que más te costó, con ejercicios de otro tipo para afianzarlo.' };
-    case 'roleplay': {
-      const rp = ROLEPLAYS.find((r) => r.id === n.roleplay);
-      return { title: `Roleplay · ${rp?.titleEs ?? 'Situación real'}`, text: 'Una charla de verdad: vos hablás, la otra persona te contesta.' };
-    }
-    case 'story': {
-      const st = FREE_STORIES.find((x) => x.id === n.story);
-      return { title: `Cuento · ${st?.title ?? ''}`, text: `${st?.author ?? ''}. Lo leés y escuchás, con traducción, desglose y preguntas.` };
-    }
-    case 'postcard':
-      return { title: `Postal · ${sec.postcard.title}`, text: 'Un dato de Australia y una frase para usar allá.' };
-    case 'review':
-      return { title: 'Repaso final de la sección', text: 'Todo lo de la sección mezclado. Con 75 % lo aprobás.' };
-    case 'exam':
-      return { title: `Repaso de etapa ${sec.level}`, text: `Todo el nivel ${sec.level}. Aprobalo (75 %) para cerrar la etapa.` };
-  }
-}
-
 const ICON: Record<PathNode['kind'], Parameters<typeof PathIcon>[0]['name']> = {
   guide: 'guidebook',
   lesson: 'lesson',
@@ -115,7 +89,10 @@ export function PathMap({ go }: { go: (r: Route) => void }) {
   const currentRef = useRef<HTMLButtonElement>(null);
   const [card, setCard] = useState<PathSection | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
-  const [active, setActive] = useState(0);
+  // Se abre la etapa y la sección donde estás; el resto queda plegado y se abre al tocarlo.
+  const [here] = useState(() => currentNode(s)?.sec ?? SECTIONS[SECTIONS.length - 1]);
+  const [level, setLevel] = useState<Level | null>(here.level);
+  const [openSec, setOpenSec] = useState<string | null>(here.id);
   const [awayFromCurrent, setAway] = useState(false);
   const [guide, setGuide] = useState<PathSection | null>(null);
 
@@ -125,25 +102,14 @@ export function PathMap({ go }: { go: (r: Route) => void }) {
     return () => clearTimeout(t);
   }, []);
 
-  // Qué sección se está mirando (para el cartel de arriba) y si el paso actual quedó fuera de la vista.
+  // ¿El paso actual quedó fuera de la vista? (para el botón que vuelve a él)
   useEffect(() => {
-    const heads = [...document.querySelectorAll<HTMLElement>('[data-sec]')];
-    let raf = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        let a = 0;
-        for (const h of heads) if (h.getBoundingClientRect().top < 170) a = Number(h.getAttribute('data-sec'));
-        setActive(a);
-      });
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
     const cur = currentRef.current;
-    const io2 = new IntersectionObserver(([e]) => setAway(!e.isIntersecting), { rootMargin: '-80px 0px -90px 0px' });
-    if (cur) io2.observe(cur);
-    return () => (window.removeEventListener('scroll', onScroll), cancelAnimationFrame(raf), io2.disconnect());
-  }, []);
+    if (!cur) return setAway(true);
+    const io = new IntersectionObserver(([e]) => setAway(!e.isIntersecting), { rootMargin: '-80px 0px -90px 0px' });
+    io.observe(cur);
+    return () => io.disconnect();
+  }, [level, openSec]);
 
   // Tocar fuera de la tarjeta la cierra.
   useEffect(() => {
@@ -158,20 +124,9 @@ export function PathMap({ go }: { go: (r: Route) => void }) {
 
   const start = (n: PathNode) => {
     setPicked(null);
-    switch (n.kind) {
-      case 'guide':
-        return go({ name: 'lesson', unitId: n.unitId!, fromPath: true });
-      case 'lesson':
-        return go({ name: 'lesson', unitId: n.unitId!, step: n.step, fromPath: true });
-      case 'roleplay':
-        return go({ name: 'roleplays', startId: n.roleplay });
-      case 'story':
-        return go({ name: 'story', storyId: n.story!, nodeId: n.id });
-      case 'postcard':
-        return setCard(SECTIONS.find((x) => x.id === n.sectionId)!);
-      default:
-        return go({ name: 'node', nodeId: n.id });
-    }
+    const r = routeForNode(n);
+    if (r) return go(r);
+    setCard(SECTIONS.find((x) => x.id === n.sectionId)!);
   };
 
   const secStats = (sec: PathSection) => {
@@ -189,9 +144,108 @@ export function PathMap({ go }: { go: (r: Route) => void }) {
     return { done, total };
   };
 
-  const act = SECTIONS[active];
-  const actStats = secStats(act);
-  const actIndex = active - (starts.get(act.level) ?? 0) + 1;
+  /** La sección abierta: el paisaje arriba y el camino que sale de él. */
+  const Track = ({ sec, i, k }: { sec: PathSection; i: number; k: number }) => {
+    const { placed, height } = layout(sectionRows(sec));
+    const pts = placed.filter((p) => 'node' in p.row);
+    const here_ = pts.map((p) => states.get((p.row as { node: PathNode }).node.id) ?? 'locked');
+    const reach = Math.max(here_.lastIndexOf('done'), here_.indexOf('current'));
+    const from = { x: W / 2 + (k % 2 ? -34 : 34), y: 6 };
+    const line = smooth([from, ...pts]);
+    const walked = reach >= 0 ? smooth([from, ...pts.slice(0, reach + 1)]) : '';
+    let prop = i;
+    return (
+      <div className="pm-land">
+        <Scene level={sec.level} seed={k} className="pm-scene" />
+        <div className="pm-track" style={{ height: height + 26, width: W }}>
+          <svg className="pm-line" width={W} height={height} aria-hidden="true">
+            {/* el camino nace angosto en el horizonte */}
+            <path className="pm-far-edge" d={`M${from.x - 5},-40H${from.x + 5}L${from.x + 17},8H${from.x - 17}Z`} />
+            <path className="pm-far-road" d={`M${from.x - 3},-40H${from.x + 3}L${from.x + 13},9H${from.x - 13}Z`} />
+            <path className="pm-road-edge" d={line} />
+            <path className="pm-road" d={line} />
+            {walked && <path className="pm-road-walked" d={walked} />}
+            <path className="pm-road-dash" d={line} />
+          </svg>
+          {placed.map((p, j) => {
+            if ('divider' in p.row)
+              return (
+                <p key={`d${j}`} className="pm-unit" style={{ top: p.y - 17 }}>
+                  <span>{p.row.divider}</span>
+                </p>
+              );
+            const n = p.row.node;
+            const st: NodeState = states.get(n.id) ?? 'locked';
+            const big = n.kind === 'exam' || n.kind === 'review';
+            const isPicked = picked === n.id;
+            const info = describeNode(n, sec);
+            return (
+              <div key={n.id} className="pn-wrap" style={{ top: p.y - p.h / 2, left: p.x - 50 }}>
+                {st === 'current' && <span className="pn-bubble">{n.kind === 'guide' ? 'Empezá acá' : 'Seguí acá'}</span>}
+                <button
+                  ref={st === 'current' ? currentRef : undefined}
+                  className={`pn k-${n.kind} s-${st} ${big ? 'big' : ''} ${isPicked ? 'picked' : ''}`}
+                  onClick={() => setPicked(isPicked ? null : n.id)}
+                  aria-expanded={isPicked}
+                  aria-label={`${NODE_LABEL[n.kind]}: ${info.title}${st === 'done' ? ' (hecho)' : st === 'locked' ? ' (bloqueado)' : ''}`}
+                >
+                  {st === 'current' && (
+                    <svg className="pn-ring" viewBox="0 0 100 100" aria-hidden="true">
+                      <circle cx="50" cy="50" r="46" />
+                    </svg>
+                  )}
+                  <span className="pn-face">
+                    <PathIcon name={st === 'locked' ? (TAGGED.has(n.kind) ? ICON[n.kind] : 'lock') : st === 'done' && !TAGGED.has(n.kind) ? 'check' : ICON[n.kind]} size={big ? 34 : 28} />
+                  </span>
+                </button>
+                {TAGGED.has(n.kind) && <span className="pn-tag">{NODE_LABEL[n.kind]}</span>}
+                {isPicked && (
+                  <div className={`pn-pop s-${st}`} style={{ left: 50 - p.x + W / 2 - 150 }} role="dialog" aria-label={info.title}>
+                    <span className="pn-pop-arrow" style={{ left: p.x - (W / 2 - 150) - 9 }} />
+                    <p className="pn-pop-title">{info.title}</p>
+                    <p className="pn-pop-text">{st === 'locked' ? 'Todavía no: completá los pasos anteriores para abrir este.' : info.text}</p>
+                    {st !== 'locked' && (
+                      <button className="pn-pop-go" onClick={() => start(n)}>
+                        {st === 'done' ? 'Repasar' : n.kind === 'postcard' ? 'Abrir la postal' : n.kind === 'guide' ? 'Leer la guía' : 'Empezar'}
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          {placed.map((p, j) => {
+            const off = p.x - W / 2;
+            if (!('node' in p.row) || Math.abs(off) < 80) return null;
+            return (
+              <span key={`p${j}`} className="pm-prop" style={{ top: p.y - 50, [off > 0 ? 'left' : 'right']: 8 }}>
+                <Prop level={sec.level} i={prop++} />
+              </span>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  const toHere = () => {
+    setLevel(here.level);
+    setOpenSec(here.id);
+    setTimeout(() => currentRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60);
+  };
+  const toggleSec = (id: string) => {
+    setPicked(null);
+    const next = openSec === id ? null : id;
+    setOpenSec(next);
+    if (next) setTimeout(() => document.getElementById(`sec-${id}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 40);
+  };
+  const toggleLevel = (lv: Level) => {
+    setPicked(null);
+    const next = level === lv ? null : lv;
+    setLevel(next);
+    setOpenSec(next === here.level ? here.id : null);
+    if (next) setTimeout(() => document.getElementById(`lv-${lv}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 40);
+  };
 
   return (
     <div className="screen path-map">
@@ -202,125 +256,71 @@ export function PathMap({ go }: { go: (r: Route) => void }) {
         </button>
       </div>
 
-      <div className={`pm-banner c${active % 6}`} role="status">
-        <div className="pm-banner-text">
-          <p className="pm-banner-eyebrow">
-            {act.level} · Sección {actIndex}
-          </p>
-          <p className="pm-banner-title">{act.title}</p>
-          <div className="pm-banner-bar" aria-label={`${actStats.done} de ${actStats.total} pasos`}>
-            <span style={{ width: `${(100 * actStats.done) / Math.max(1, actStats.total)}%` }} />
-          </div>
-        </div>
-        <button className="pm-banner-guide" onClick={() => setGuide(act)} aria-label="Ver la guía de la sección">
-          <PathIcon name="guidebook" size={22} />
-          <span>Guía</span>
-        </button>
-      </div>
-
-      {SECTIONS.map((sec, i) => {
-        const rows = sectionRows(sec);
-        const { placed, height } = layout(rows);
-        const nodePts = placed.filter((p) => 'node' in p.row);
-        const nodeStatesHere = nodePts.map((p) => states.get((p.row as { node: PathNode }).node.id) ?? 'locked');
-        const reach = Math.max(nodeStatesHere.lastIndexOf('done'), nodeStatesHere.indexOf('current'));
-        const full = smooth(nodePts);
-        const walked = reach > 0 ? smooth(nodePts.slice(0, reach + 1)) : '';
-        const secOpen = sectionOpen(s, i);
-        const firstOfLevel = starts.get(sec.level) === i;
-        const stats = secStats(sec);
-        let deco = 0;
+      {LEVELS.map((lv) => {
+        const secs = SECTIONS.filter((x) => x.level === lv);
+        const first = starts.get(lv) ?? 0;
+        const isOpen = level === lv;
         return (
-          <section key={sec.id} className={`pm-section c${i % 6} ${secOpen ? 'is-open' : 'is-locked'}`}>
-            {firstOfLevel && (
-              <LevelHead
-                level={sec.level}
-                stats={levelStats(sec.level)}
-                locked={!secOpen}
-                onSkip={() => go({ name: 'placement', retest: true })}
-              />
-            )}
-            <div className="pm-sec-head" data-sec={i}>
-              <span className="pm-sec-line" />
-              <div className="pm-sec-chip">
-                <span className="pm-sec-n">Sección {i + 1 - (starts.get(sec.level) ?? 0)}</span>
-                <span className="pm-sec-name">{sec.title}</span>
-                <span className="pm-sec-count">
-                  {stats.done}/{stats.total}
-                </span>
-              </div>
-              <span className="pm-sec-line" />
-            </div>
-            <div className="pm-track" style={{ height, width: W }}>
-              <svg className="pm-line" width={W} height={height} aria-hidden="true">
-                <path className="pm-line-base" d={full} />
-                {walked && <path className="pm-line-walked" d={walked} />}
-              </svg>
-              {placed.map((p, j) => {
-                if ('divider' in p.row) {
-                  const side = deco++ % 2 === 0 ? 'left' : 'right';
+          <section key={lv} id={`lv-${lv}`} className={`pm-stage lv-${lv} ${isOpen ? 'is-open' : ''}`}>
+            <LevelHead
+              level={lv}
+              stats={levelStats(lv)}
+              locked={!sectionOpen(s, first)}
+              here={here.level === lv}
+              open={isOpen}
+              onToggle={() => toggleLevel(lv)}
+              onSkip={() => go({ name: 'placement', retest: true })}
+            />
+            {isOpen && (
+              <div className="pm-stops">
+                {secs.map((sec, k) => {
+                  const i = first + k;
+                  const stats = secStats(sec);
+                  const full = stats.done === stats.total;
+                  const on = openSec === sec.id;
                   return (
-                    <Fragment key={`d${j}`}>
-                      <p className="pm-unit" style={{ top: p.y - 15 }}>
-                        <span>{p.row.divider}</span>
-                      </p>
-                      {j > 0 && (
-                        <span className={`pm-deco ${side}`} style={{ top: p.y - 24 }}>
-                          <Deco i={i * 3 + deco} />
-                        </span>
-                      )}
-                    </Fragment>
-                  );
-                }
-                const n = p.row.node;
-                const st: NodeState = states.get(n.id) ?? 'locked';
-                const big = n.kind === 'exam' || n.kind === 'review';
-                const isPicked = picked === n.id;
-                const info = describe(n, sec);
-                return (
-                  <div key={n.id} className="pn-wrap" style={{ top: p.y - p.h / 2, left: p.x - 50 }}>
-                    {st === 'current' && <span className="pn-bubble">{n.kind === 'guide' ? 'Empezá acá' : 'Seguí acá'}</span>}
-                    <button
-                      ref={st === 'current' ? currentRef : undefined}
-                      className={`pn k-${n.kind} s-${st} ${big ? 'big' : ''} ${isPicked ? 'picked' : ''}`}
-                      onClick={() => setPicked(isPicked ? null : n.id)}
-                      aria-expanded={isPicked}
-                      aria-label={`${NODE_LABEL[n.kind]}: ${info.title}${st === 'done' ? ' (hecho)' : st === 'locked' ? ' (bloqueado)' : ''}`}
-                    >
-                      {st === 'current' && (
-                        <svg className="pn-ring" viewBox="0 0 100 100" aria-hidden="true">
-                          <circle cx="50" cy="50" r="46" />
-                        </svg>
-                      )}
-                      <span className="pn-face">
-                        <PathIcon name={st === 'locked' ? (TAGGED.has(n.kind) ? ICON[n.kind] : 'lock') : st === 'done' && !TAGGED.has(n.kind) ? 'check' : ICON[n.kind]} size={big ? 34 : 28} />
-                      </span>
-                    </button>
-                    {TAGGED.has(n.kind) && <span className="pn-tag">{NODE_LABEL[n.kind]}</span>}
-                    {isPicked && (
-                      <div className={`pn-pop s-${st}`} style={{ left: 50 - p.x + W / 2 - 150 }} role="dialog" aria-label={info.title}>
-                        <span className="pn-pop-arrow" style={{ left: p.x - (W / 2 - 150) - 9 }} />
-                        <p className="pn-pop-title">{info.title}</p>
-                        <p className="pn-pop-text">{st === 'locked' ? 'Todavía no: completá los pasos anteriores para abrir este.' : info.text}</p>
-                        {st !== 'locked' && (
-                          <button className="pn-pop-go" onClick={() => start(n)}>
-                            {st === 'done' ? 'Repasar' : n.kind === 'postcard' ? 'Abrir la postal' : n.kind === 'guide' ? 'Leer la guía' : 'Empezar'}
+                    <div key={sec.id} id={`sec-${sec.id}`} className={`pm-stop c${i % 6} ${on ? 'on' : ''} ${full ? 'full' : ''} ${sectionOpen(s, i) ? '' : 'shut'}`}>
+                      <div className="pm-stop-head">
+                        <button className="pm-stop-tap" aria-expanded={on} onClick={() => toggleSec(sec.id)}>
+                          <span className="pm-stop-n">{full ? <Icon name="check" size={20} /> : sectionOpen(s, i) ? k + 1 : <Icon name="lock" size={18} />}</span>
+                          <span className="pm-stop-text">
+                            <b>{sec.title}</b>
+                            {on ? (
+                              <span className="pm-stop-bar" role="img" aria-label={`${stats.done} de ${stats.total} pasos`}>
+                                <span style={{ width: `${(100 * stats.done) / stats.total}%` }} />
+                              </span>
+                            ) : (
+                              <span className="small">{full ? 'Completa' : stats.done ? `${stats.done} de ${stats.total} pasos` : sec.units.map((u) => unitById(u).title).join(' · ')}</span>
+                            )}
+                          </span>
+                          {here.id === sec.id && !on && <span className="pm-here">Acá estás</span>}
+                          {!on && (
+                            <span className="pm-stop-chev">
+                              <Icon name="chevron" size={18} />
+                            </span>
+                          )}
+                        </button>
+                        {on && (
+                          <button className="pm-stop-guide" onClick={() => setGuide(sec)} aria-label="Ver la guía de la sección">
+                            <PathIcon name="guidebook" size={22} />
+                            <span>Guía</span>
                           </button>
                         )}
                       </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+                      {on && Track({ sec, i, k })}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </section>
         );
       })}
 
       <p className="pm-end small">Al final del camino: hablás como en casa. ¡Vamos que se puede!</p>
 
-      {awayFromCurrent && currentRef.current && (
-        <button className="pm-jump" onClick={() => currentRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' })} aria-label="Ir al paso que toca">
+      {awayFromCurrent && (
+        <button className="pm-jump" onClick={toHere} aria-label="Ir al paso que toca">
           <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 5v14M5 12l7 7 7-7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
@@ -333,27 +333,36 @@ export function PathMap({ go }: { go: (r: Route) => void }) {
   );
 }
 
-function LevelHead({ level, stats, locked, onSkip }: { level: Level; stats: { done: number; total: number }; locked: boolean; onSkip: () => void }) {
+function LevelHead({ level, stats, locked, here, open, onToggle, onSkip }: { level: Level; stats: { done: number; total: number }; locked: boolean; here: boolean; open: boolean; onToggle: () => void; onSkip: () => void }) {
   const pct = Math.round((100 * stats.done) / Math.max(1, stats.total));
   return (
-    <div className={`pm-level lv-${level} ${locked ? 'locked' : ''}`}>
-      <div className="pm-level-badge" aria-hidden="true">
-        {level}
-      </div>
-      <div className="pm-level-text">
-        <p className="pm-level-eyebrow">Etapa {level}</p>
-        <p className="pm-level-name">{LEVEL_NAME[level]}</p>
-        <p className="pm-level-goal">{LEVEL_GOALS[level]}</p>
-        <div className="pm-level-bar">
-          <span style={{ width: `${pct}%` }} />
-        </div>
-        <p className="pm-level-pct">{pct} % de la etapa</p>
-        {locked && (
-          <button className="pm-skip" onClick={onSkip}>
-            Saltar a {level} con una prueba
-          </button>
-        )}
-      </div>
+    <div className={`pm-level ${locked ? 'locked' : ''}`}>
+      <Scene level={level} seed={2} className="pm-level-scene" />
+      <button className="pm-level-tap" aria-expanded={open} onClick={onToggle}>
+        <span className="pm-level-top">
+          <span className="pm-level-badge">{level}</span>
+          {here && <span className="pm-here">Acá estás</span>}
+          <span className="pm-level-chev">
+            <Icon name="chevron" size={20} />
+          </span>
+        </span>
+        <span className="pm-level-text">
+          <span className="pm-level-eyebrow">{LEVEL_PLACE[level]}</span>
+          <span className="pm-level-name">{LEVEL_NAME[level]}</span>
+          <span className="pm-level-goal">{LEVEL_GOALS[level]}</span>
+          <span className="pm-level-prog">
+            <span className="pm-level-bar">
+              <span style={{ width: `${pct}%` }} />
+            </span>
+            <span>{pct}%</span>
+          </span>
+        </span>
+      </button>
+      {locked && (
+        <button className="pm-skip" onClick={onSkip}>
+          Saltar a {level} con una prueba
+        </button>
+      )}
     </div>
   );
 }

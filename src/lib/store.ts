@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { createEmptyCard, fsrs, Rating, type Card, type Grade } from 'ts-fsrs';
-import type { Exercise, Level, Skill } from '../content/types';
+import { LEVELS, type Exercise, type Level, type Skill } from '../content/types';
 import type { Accent } from './speech';
 import { UNITS } from '../content/curriculum';
 import { PATTERNS, supports } from '../gen/generate';
@@ -101,6 +101,28 @@ export interface AppState {
   roleplays?: Record<string, { date: string; fixes: number; turns: number }>;
   /** Nodos del camino hechos (escucha, cuento, práctica, postal, repaso): id → fecha. */
   path?: Record<string, string>;
+  /** Lo hecho hoy en la sesión del día. */
+  daily?: { day: string; review?: boolean; learn?: boolean; speak?: boolean };
+  /** «Exponé un tema»: intentos por tema (del más viejo al más nuevo). */
+  talks?: Record<string, TalkTry[]>;
+  /** «Leé en voz alta»: mejor resultado por texto. */
+  readings?: Record<string, { date: string; score: number; wpm: number; times: number }>;
+  /** Última copia de seguridad. */
+  backup?: string;
+}
+
+/** Un intento de exponer un tema. */
+export interface TalkTry {
+  date: string;
+  /** Minutos que te propusiste. */
+  goal: number;
+  secs: number;
+  words: number;
+  wpm: number;
+  /** Silencios de más de 2 segundos (si se pudieron medir). */
+  pauses?: number;
+  connectors: number;
+  text: string;
 }
 
 export interface MissedItem {
@@ -241,8 +263,12 @@ export function seedPlacedCards(s: AppState, unitId: string, startDay: number, n
 }
 
 export function dueKeys(s: AppState, now = new Date()): string[] {
+  // Unidades ubicadas por el test que están dos niveles (o más) por debajo del tuyo: no se repasan salvo que las falles.
+  const me = s.tests.at(-1)?.level;
+  const min = me ? LEVELS.indexOf(me) - 1 : 0;
+  const easy = new Set(min > 0 ? UNITS.filter((u) => LEVELS.indexOf(u.level) < min && s.units[u.id]?.status === 'placed').map((u) => u.id) : []);
   return Object.entries(s.cards)
-    .filter(([, c]) => new Date(c.due) <= now)
+    .filter(([k, c]) => new Date(c.due) <= now && !(c.reps === 0 && easy.has(k.split(/[#@]/)[0])))
     .sort((a, b) => a[1].due.localeCompare(b[1].due))
     .map(([k]) => k);
 }
@@ -269,6 +295,15 @@ export const today = (d = new Date()) => {
   const z = new Date(d.getTime() - d.getTimezoneOffset() * 60_000);
   return z.toISOString().slice(0, 10);
 };
+
+/** Marca una parte de la sesión de hoy. */
+export function markDaily(part: 'review' | 'learn' | 'speak') {
+  setState((s) => {
+    const day = today();
+    const cur = s.daily?.day === day ? s.daily : { day };
+    return cur[part] && s.daily === cur ? s : { ...s, daily: { ...cur, [part]: true } };
+  });
+}
 
 export function markActive(s: AppState): AppState {
   const t = today();

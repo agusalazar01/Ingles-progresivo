@@ -31,6 +31,7 @@ import {
   gradeCard,
   logError,
   markActive,
+  markDaily,
   seedPlacedCards,
   setState,
   type Outcome,
@@ -136,6 +137,7 @@ export function completeStep(unitId: string, stepIndex: number, lastStep: number
     }
     return markActive(next);
   });
+  if (passed) markDaily('learn');
 }
 
 /** Marca leída la explicación (primer escalón). */
@@ -145,6 +147,7 @@ export function readExplanation(unitId: string) {
     if ((cur.step ?? 0) >= 1 || cur.status === 'mastered') return s;
     return { ...s, units: { ...s.units, [unitId]: { ...cur, step: 1 } } };
   });
+  markDaily('learn');
 }
 
 /** Guarda el mejor resultado de la prueba de práctica del nivel. */

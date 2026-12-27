@@ -31,27 +31,3 @@ export function PathIcon({ name, size = 28 }: { name: keyof typeof P; size?: num
     </svg>
   );
 }
-
-/** Adornos a los costados del camino: hojas de eucalipto, el sol, la Cruz del Sur, olas, un mate y un boomerang. */
-const DECO = [
-  // hoja de eucalipto
-  <g key="leaf"><path d="M8 40C14 22 30 10 46 6 42 22 30 36 8 40Z" /><path d="M8 40 40 12" className="deco-line" /></g>,
-  // sol
-  <g key="sun"><circle cx="26" cy="26" r="9" />{Array.from({ length: 8 }, (_, i) => { const a = (i * Math.PI) / 4; return <path key={i} className="deco-line" d={`M${26 + Math.cos(a) * 14} ${26 + Math.sin(a) * 14}L${26 + Math.cos(a) * 20} ${26 + Math.sin(a) * 20}`} />; })}</g>,
-  // Cruz del Sur
-  <g key="cross">{[[26, 6, 3], [24, 42, 3.4], [10, 22, 2.6], [40, 20, 2.4], [32, 30, 1.6]].map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} />)}</g>,
-  // olas
-  <g key="wave"><path className="deco-line" d="M4 22c6-6 10-6 16 0s10 6 16 0 10-6 12-2M4 34c6-6 10-6 16 0s10 6 16 0 10-6 12-2" /></g>,
-  // mate
-  <g key="mate"><path d="M14 22h22c0 12-4 20-11 20S14 34 14 22Z" /><path className="deco-line" d="M30 22 38 6" /><path d="M13 20h24v3H13z" /></g>,
-  // boomerang
-  <g key="boom"><path d="M8 38C12 20 22 10 40 8c-6 4-14 14-16 28-4-2-10-1-16 2Z" /></g>,
-];
-
-export function Deco({ i }: { i: number }) {
-  return (
-    <svg width="52" height="48" viewBox="0 0 52 48" aria-hidden="true">
-      {DECO[i % DECO.length]}
-    </svg>
-  );
-}

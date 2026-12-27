@@ -45,9 +45,21 @@ export function previousLevelDone(s: AppState, level: Level): boolean {
   return !prev || levelUnitsDone(s, prev);
 }
 
-/** Siguiente unidad recomendada: la primera disponible en el orden del camino. */
+/** ¿El nivel está por debajo del que te dio el test? Lo de abajo queda abierto para repasar, pero no se recomienda. */
+export const belowTest = (s: AppState, level: Level) => {
+  const t = s.tests.at(-1)?.level;
+  return !!t && LEVELS.indexOf(level) < LEVELS.indexOf(t);
+};
+
+/** Siguiente unidad recomendada: la primera disponible en el orden del camino, desde el nivel de tu test. */
 export function nextUnit(s: AppState) {
-  return UNITS.find((u) => unitStatus(s, u.id) === 'progress') ?? UNITS.find((u) => unitStatus(s, u.id) === 'available');
+  const mine = UNITS.filter((u) => !belowTest(s, u.level));
+  for (const pool of [mine, UNITS])
+    for (const st of ['progress', 'available'] as const) {
+      const u = pool.find((x) => unitStatus(s, x.id) === st);
+      if (u) return u;
+    }
+  return undefined;
 }
 
 /** Nivel estimado según el camino: el nivel más alto con todas sus unidades dominadas, y el avance en el siguiente. */

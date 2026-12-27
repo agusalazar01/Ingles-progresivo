@@ -223,6 +223,37 @@ Max 10 fixes; only real errors or clearly unnatural phrasing.`;
   return { corrected: out.corrected, fixes: (out.fixes ?? []).filter((f) => f?.from || f?.to).slice(0, 10), comment: out.comment ?? '' };
 }
 
+export interface GroqTalk {
+  fixes: { wrong: string; better: string; why: string }[];
+  /** Frases tuyas que estaban bien, dichas con más nivel. */
+  upgrades: { from: string; to: string }[];
+  good: string;
+  next: string;
+}
+
+/** «Exponé un tema»: devolución de una exposición oral transcripta. */
+export async function groqTalkFeedback(o: { text: string; level: string; topic: string; minutes: number }): Promise<GroqTalk> {
+  const sys = `You are an expert speaking coach for Spanish speakers learning English (write explanations in Rioplatense Spanish, use "vos"). Level ${o.level}. The learner spoke alone for about ${o.minutes} minute(s) on: "${o.topic}". You get an automatic transcript: ignore punctuation, capitals, repetitions, fillers and words that look like recognition errors. Never comment on pronunciation: you cannot hear it.
+Return ONLY JSON: {"fixes":[{"wrong":"<exact fragment they said>","better":"<that fragment corrected>","why":"<short explanation in Spanish, max 20 words>"}],"upgrades":[{"from":"<exact correct but basic fragment>","to":"<more natural or richer way, one step above their level>"}],"good":"<one specific thing they did well, in Spanish>","next":"<one concrete thing to do in the second attempt, in Spanish>"}
+Max 5 fixes (only definite errors, most important first) and max 3 upgrades. Australian and British usage are valid.`;
+  const out = parseJson<Partial<GroqTalk>>(
+    await groqChat(
+      [
+        { role: 'system', content: sys },
+        { role: 'user', content: o.text.slice(0, 6000) },
+      ],
+      { json: true, maxTokens: 1200, timeoutMs: 25000, temperature: 0.2 },
+    ),
+  );
+  if (!out) throw new Error('Respuesta de Groq sin formato');
+  return {
+    fixes: (out.fixes ?? []).filter((f) => f?.wrong && f?.better && f.wrong.trim().toLowerCase() !== f.better.trim().toLowerCase()).slice(0, 5),
+    upgrades: (out.upgrades ?? []).filter((u) => u?.from && u?.to).slice(0, 3),
+    good: out.good ?? '',
+    next: out.next ?? '',
+  };
+}
+
 export interface GroqJudge {
   /** ¿Responde a la pregunta (aunque tenga errores)? */
   answers: boolean;

@@ -1,12 +1,15 @@
 import { unitById } from '../content/curriculum';
 import { SECTIONS, type PathSection } from '../content/path';
 import type { Exercise, Level } from '../content/types';
+import { ROLEPLAYS } from '../content/roleplays/catalog';
+import { FREE_STORIES } from '../content/stories/free';
+import type { Route } from '../App';
 import { studyOf } from '../content/stories/study';
 import type { RunnerItem } from '../components/ExerciseRunner';
 import { exerciseRef } from './actions';
 import { activeSteps, stepItems, unitSentences } from './ladder';
-import { isDone } from './progress';
-import { dueKeys, getState, setState, type AppState } from './store';
+import { belowTest, isDone } from './progress';
+import { dueKeys, getState, markDaily, setState, type AppState } from './store';
 
 /** Tipos de nodo del camino. */
 export type NodeKind = 'guide' | 'lesson' | 'listen' | 'roleplay' | 'story' | 'practice' | 'postcard' | 'review' | 'exam';
@@ -110,27 +113,81 @@ export type NodeState = 'done' | 'current' | 'open' | 'locked';
 /** Estado de cada nodo: dentro de la sección se avanza en orden (un nodo se abre cuando el anterior está hecho). */
 export function nodeStates(s: AppState): Map<string, NodeState> {
   const out = new Map<string, NodeState>();
-  let current = false;
+  const candidates: { id: string; below: boolean }[] = [];
   SECTIONS.forEach((sec, i) => {
     const open = sectionOpen(s, i);
     let prevDone = true;
     for (const n of sectionNodes(sec)) {
       const done = nodeDone(s, n);
-      let st: NodeState = done ? 'done' : open && prevDone ? 'open' : 'locked';
-      if (st === 'open' && !current) {
-        st = 'current';
-        current = true;
-      }
+      const st: NodeState = done ? 'done' : open && prevDone ? 'open' : 'locked';
+      if (st === 'open') candidates.push({ id: n.id, below: belowTest(s, sec.level) });
       out.set(n.id, st);
       // Las escuchas, cuentos, roleplays y demás se ofrecen en orden, pero no traban las lecciones que siguen.
       if (n.kind === 'guide' || n.kind === 'lesson') prevDone = done;
     }
   });
+  // «Seguí acá»: el primer paso abierto desde el nivel de tu test; lo anterior queda abierto para repasar.
+  const cur = candidates.find((c) => !c.below) ?? candidates[0];
+  if (cur) out.set(cur.id, 'current');
   return out;
+}
+
+/** El paso que toca ahora (el mismo que marca el Camino). */
+export function currentNode(s: AppState): { sec: PathSection; node: PathNode } | null {
+  for (const [id, st] of nodeStates(s)) if (st === 'current') return findNode(id);
+  return null;
+}
+
+/** Qué es cada nodo, en una línea, para la tarjeta que se abre al tocarlo. */
+export function describeNode(n: PathNode, sec: PathSection): { title: string; text: string } {
+  const unit = n.unitId ? unitById(n.unitId) : undefined;
+  switch (n.kind) {
+    case 'guide':
+      return { title: unit!.title, text: 'La guía: qué es, cómo se arma y ejemplos con audio. Leela antes de practicar.' };
+    case 'lesson':
+      return { title: `${n.label} · ${unit!.title}`, text: 'Una lección corta. Con 4 seguidas bien, terminás antes.' };
+    case 'listen':
+      return { title: `Escucha · ${unit!.title}`, text: 'Dictados y oraciones para afinar el oído con lo de esta unidad.' };
+    case 'practice':
+      return { title: `Práctica · ${unit!.title}`, text: 'Lo que más te costó, con ejercicios de otro tipo para afianzarlo.' };
+    case 'roleplay': {
+      const rp = ROLEPLAYS.find((r) => r.id === n.roleplay);
+      return { title: `Roleplay · ${rp?.titleEs ?? 'Situación real'}`, text: 'Una charla de verdad: vos hablás, la otra persona te contesta.' };
+    }
+    case 'story': {
+      const st = FREE_STORIES.find((x) => x.id === n.story);
+      return { title: `Cuento · ${st?.title ?? ''}`, text: `${st?.author ?? ''}. Lo leés y escuchás, con traducción, desglose y preguntas.` };
+    }
+    case 'postcard':
+      return { title: `Postal · ${sec.postcard.title}`, text: 'Un dato de Australia y una frase para usar allá.' };
+    case 'review':
+      return { title: 'Repaso final de la sección', text: 'Todo lo de la sección mezclado. Con 75 % lo aprobás.' };
+    case 'exam':
+      return { title: `Repaso de etapa ${sec.level}`, text: `Todo el nivel ${sec.level}. Aprobalo (75 %) para cerrar la etapa.` };
+  }
+}
+
+/** Pantalla de cada nodo; la postal se abre dentro del camino (null). */
+export function routeForNode(n: PathNode): Route | null {
+  switch (n.kind) {
+    case 'guide':
+      return { name: 'lesson', unitId: n.unitId!, fromPath: true };
+    case 'lesson':
+      return { name: 'lesson', unitId: n.unitId!, step: n.step, fromPath: true };
+    case 'roleplay':
+      return { name: 'roleplays', startId: n.roleplay };
+    case 'story':
+      return { name: 'story', storyId: n.story!, nodeId: n.id };
+    case 'postcard':
+      return null;
+    default:
+      return { name: 'node', nodeId: n.id };
+  }
 }
 
 export function markNode(id: string) {
   setState((s) => ({ ...s, path: { ...(s.path ?? {}), [id]: new Date().toISOString() } }));
+  markDaily('learn');
 }
 
 /** Busca un nodo en todo el camino. */

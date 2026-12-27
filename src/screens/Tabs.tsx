@@ -2,21 +2,18 @@ import { Fragment, useState } from 'react';
 import { TENSE_UNIT_IDS } from './Tenses';
 import { LEVELS } from '../content/types';
 import { UNITS } from '../content/curriculum';
-import { daysSince, groupPercent, isDone, lastTest, nextUnit, pathLevel, previousLevelDone, unitPercent, unitStatus, userLevel } from '../lib/progress';
-import { THEMES, themeOf, themeUnits } from '../content/themes';
-import { unitById } from '../content/curriculum';
-import { dueKeys, lastRun, streak, useAppState } from '../lib/store';
-import { activeSteps } from '../lib/ladder';
-import { callsForUnit } from '../content/calls';
+import { daysSince, groupPercent, isDone, lastTest, nextUnit, pathLevel, previousLevelDone, unitPercent, unitStatus } from '../lib/progress';
+import { THEMES, themeUnits } from '../content/themes';
+import { dueKeys, streak, today, useAppState } from '../lib/store';
 import { APP_VERSION, BUILD } from '../lib/update';
 import type { Route } from '../App';
 import { BackButton } from '../components/BackButton';
-import { availableFamilies } from './Practice';
-import { nextVerb } from './Verbs';
+import { currentGoal, goalLabel, suggestedReading } from '../lib/oral';
+import { currentNode, describeNode, routeForNode } from '../lib/path';
 import { WORKSHOP } from '../gen/verbs';
 import { coreUnits, levelUnitsDone } from '../lib/progress';
 import { nextLesson } from '../lib/writing';
-import { BAND_NAME, BANDS, bandProgress, defaultBand, nextNewWords } from '../lib/vocab';
+import { BANDS, bandProgress } from '../lib/vocab';
 import { Icon, Ring, TaskRow, Tile, WeekBars, WeekDots } from '../components/ui';
 
 const REVIEW_BATCH = 20;
@@ -25,30 +22,53 @@ const RETEST_DAYS = 28;
 export function Home({ go }: { go: (r: Route) => void }) {
   const s = useAppState();
   const due = dueKeys(s);
-  const unit = nextUnit(s);
   const test = lastTest(s);
   const errorCount = Object.keys(s.errors).length;
   const days = streak(s);
   const pathPct = groupPercent(s, UNITS.map((u) => u.id));
-  const band = defaultBand(s);
-  const fresh = nextNewWords(s, band, s.settings.newWords).length;
-  const bp = bandProgress(s, band);
   const nw = nextLesson(s);
-  // «Armá la frase» entra al plan desde B1 (por el test o porque ya pasaste A2).
-  const lvl = userLevel(s);
-  const buildOn = (!!lvl && ['B1', 'B2', 'C1'].includes(lvl)) || !!s.levels.A2;
-  const bMissed = s.build?.missed.length ?? 0;
-  const nv = nextVerb(s.verbs);
-  const rpDone = Object.keys(s.roleplays ?? {}).length;
-  // Llamada sugerida: de la unidad que estás haciendo (o la última dominada), la que todavía no hiciste.
-  const call = (() => {
-    const started = UNITS.filter((u) => s.units[u.id]?.step || s.units[u.id]?.status === 'mastered');
-    const base = unit && s.units[unit.id]?.step ? unit : started[started.length - 1] ?? unit;
-    if (!base) return null;
-    const calls = callsForUnit(base.id);
-    const c = calls.find((x) => !s.calls[x.id]) ?? calls[0];
-    return c ? { c, base } : null;
-  })();
+  const day = today();
+  const did = s.daily?.day === day ? s.daily : undefined;
+
+  // La sesión de hoy: repasar, un paso del camino y hablar (un día exponés, al otro leés en voz alta).
+  const cur = currentNode(s);
+  const learn = cur && describeNode(cur.node, cur.sec);
+  const talkDay = new Date().getDate() % 2 === 0;
+  const tg = currentGoal(s);
+  const parts = [
+    {
+      id: 'review',
+      icon: 'review',
+      tone: 'sun' as const,
+      title: 'Repasar',
+      detail: due.length ? `${Math.min(due.length, REVIEW_BATCH)} para recordar antes de que se olviden` : 'Al día: no hay nada pendiente',
+      done: !!did?.review || due.length === 0,
+      run: () => go({ name: 'review', keys: due.slice(0, REVIEW_BATCH), title: 'Repaso del día' }),
+      can: due.length > 0,
+    },
+    {
+      id: 'learn',
+      icon: 'spark',
+      tone: 'violet' as const,
+      title: 'Aprender',
+      detail: learn ? learn.title : 'Terminaste el camino',
+      done: !!did?.learn || !cur,
+      run: () => go((cur && routeForNode(cur.node)) ?? { name: 'path' }),
+      can: !!cur,
+    },
+    {
+      id: 'speak',
+      icon: 'mic',
+      tone: 'sky' as const,
+      title: 'Hablar',
+      detail: talkDay ? `Exponé un tema · ${goalLabel(tg.goal)}` : `Leé en voz alta · ${suggestedReading(s).title}`,
+      done: !!did?.speak,
+      run: () => go({ name: talkDay ? 'talk' : 'read' }),
+      can: true,
+    },
+  ];
+  const left = parts.filter((p) => !p.done);
+  const next = left[0];
 
   return (
     <div className="screen">
@@ -63,7 +83,7 @@ export function Home({ go }: { go: (r: Route) => void }) {
             <span className="ring-num">{Math.round(pathPct * 100)}%</span>
           </Ring>
           <div className="hero-level">
-            <p className="eyebrow">{test ? 'Tu nivel (según el test)' : 'Tu nivel'}</p>
+            <p className="eyebrow">Tu nivel</p>
             <p className="level">{test ? (test.level ?? 'A1 inicial') : (pathLevel(s).level ?? 'A1 inicial')}</p>
             <p className="small">del camino completado</p>
           </div>
@@ -76,125 +96,27 @@ export function Home({ go }: { go: (r: Route) => void }) {
         <WeekDots activity={s.activity} />
       </div>
 
-      {(() => {
-        const lr = lastRun(s);
-        if (!lr) return null;
-        const u = unitById(lr.unitId);
-        const steps = activeSteps(u);
-        const p = unitPercent(s, u.id);
-        return (
-          <div className="card resume-card">
-            <p className="card-title">Seguí donde quedaste</p>
-            <p>
-              <b>{u.title}</b> · escalón «{steps[lr.run.stepIndex]?.title}», pregunta {Math.min(lr.run.pos + 1, lr.run.queue.length)} de {lr.run.queue.length}
-            </p>
-            <Bar value={p} />
-            <p className="small">{Math.round(p * 100)}% de la unidad</p>
-            <button className="primary" onClick={() => go({ name: 'lesson', unitId: u.id, resume: true })}>
-              Retomar
-            </button>
-          </div>
-        );
-      })()}
-
-      <h2>Tu plan de hoy</h2>
+      <h2>Hoy</h2>
       <div className="card plan">
-        <TaskRow
-          icon="review"
-          tone="sun"
-          title="Repasos"
-          done={due.length === 0}
-          detail={due.length ? `${due.length} para recordar antes de que se olviden` : 'Al día: no hay nada pendiente'}
-          cta={due.length ? `Repasar ${Math.min(due.length, REVIEW_BATCH)}` : undefined}
-          onClick={due.length ? () => go({ name: 'review', keys: due.slice(0, REVIEW_BATCH), title: 'Repaso del día' }) : undefined}
-        />
-        {unit ? (
-          <TaskRow
-            icon="spark"
-            tone="violet"
-            title={unit.title}
-            detail={
-              <>
-                Unidad nueva · {themeOf(unit).title}
-                {unitPercent(s, unit.id) > 0 && ` · ${Math.round(unitPercent(s, unit.id) * 100)}%`}
-              </>
-            }
-            cta={s.resume[unit.id] ? 'Seguir' : 'Aprender'}
-            onClick={() => go({ name: 'lesson', unitId: unit.id, resume: !!s.resume[unit.id] })}
-          />
+        {parts.map((p) => (
+          <TaskRow key={p.id} icon={p.icon} tone={p.tone} title={p.title} detail={p.detail} done={p.done} onClick={p.can ? p.run : undefined} />
+        ))}
+        {next ? (
+          <button className="primary today-go" onClick={next.run}>
+            {left.length === parts.length || !(did?.review || did?.learn || did?.speak) ? 'Empezar' : `Seguir: ${next.title.toLowerCase()}`}
+          </button>
         ) : (
-          <TaskRow icon="spark" tone="violet" title="Algo nuevo" done detail="No hay unidades nuevas por ahora: repasá para afianzar" />
+          <p className="small center">Listo por hoy. Si querés más, seguí con el camino.</p>
         )}
-        {buildOn && (
-          <TaskRow
-            icon="blocks"
-            tone="sky"
-            title="Armá la frase"
-            detail={bMissed ? `${bMissed} para repasar · varios tiempos en una oración` : 'Palabras clave + tiempo verbal → la oración entera'}
-            cta="10 frases"
-            onClick={() => go({ name: 'build' })}
-          />
-        )}
-        <TaskRow
-          icon="words"
-          tone="good"
-          title="Palabras nuevas"
-          done={fresh === 0}
-          detail={`${BAND_NAME[band] ?? band}: ${bp.added} de ${bp.total} vistas`}
-          cta={fresh > 0 ? `+${fresh}` : undefined}
-          onClick={fresh > 0 ? () => go({ name: 'vocab' }) : undefined}
-        />
       </div>
 
       <h2>Practicar</h2>
       <div className="tiles">
-        <Tile icon="masks" tone="sky" title="Roleplays" detail={rpDone ? `${rpDone} hechos · situaciones reales` : 'El café, el banco, una entrevista…'} onClick={() => go({ name: 'roleplays' })} />
-        {call && (
-          <Tile
-            icon={
-              <span className="tile-face">
-                <img src={`${import.meta.env.BASE_URL}call/character.svg`} alt="" />
-              </span>
-            }
-            tone="none"
-            title="Llamar a Oliver"
-            detail={call.c.title}
-            onClick={() => go({ name: 'call', callId: call.c.id, unitId: call.base.id })}
-          />
-        )}
-        <Tile icon="blocks" tone="sky" title="Armá la frase" detail="Como en clase: palabras clave y el tiempo" onClick={() => go({ name: 'build' })} />
-        <Tile icon="blocks" tone="violet" title="Frases por estructura" detail="Patrones para armar oraciones largas" onClick={() => go({ name: 'structures' })} />
-        <Tile icon="words" tone="sun" title="Expresiones" detail="Phrasal verbs, modales, Australia y charla, en todos los tiempos" onClick={() => go({ name: 'expressions' })} />
-        <Tile
-          icon="chat"
-          tone="good"
-          title="Escribir en inglés"
-          detail={nw ? `Seguí: ${nw.title} (${nw.level})` : 'Textos de hasta 200 palabras'}
-          onClick={() => go({ name: 'writing' })}
-        />
-        <Tile icon="grid" tone="sky" title="Los 12 tiempos" detail="La tabla entera y práctica mezclada" onClick={() => go({ name: 'tenses' })} />
-        {nv && <Tile icon="verb" tone="sun" title="Taller de verbos" detail={`Próximo: ${nv.base} (${nv.es})`} onClick={() => go({ name: 'verb', verbId: nv.id })} />}
-        <Tile
-          icon="alert"
-          tone="bad"
-          title="Mis errores"
-          detail={errorCount ? `${errorCount} para practicar` : 'Todavía no hay'}
-          onClick={() => go({ name: 'errors' })}
-        />
+        <Tile icon="mic" tone="sky" title="Hablar" detail="Exponer, leer, roleplays y charlas" onClick={() => go({ name: 'speak' })} />
+        <Tile icon="blocks" tone="violet" title="Armar frases" detail="Tiempos, verbos, estructuras y expresiones" onClick={() => go({ name: 'sentences' })} />
+        <Tile icon="chat" tone="good" title="Escribir" detail={nw ? `Seguí: ${nw.title} (${nw.level})` : 'Textos de hasta 200 palabras'} onClick={() => go({ name: 'writing' })} />
+        <Tile icon="alert" tone="bad" title="Mis errores" detail={errorCount ? `${errorCount} para practicar` : 'Todavía no hay'} onClick={() => go({ name: 'errors' })} />
       </div>
-      {availableFamilies().length > 0 && (
-        <div className="card">
-          <p className="card-title">Práctica mezclada</p>
-          <p className="small">Reglas parecidas mezcladas y contra reloj: hay que elegir la correcta sin la pista de la unidad.</p>
-          <div className="chips">
-            {availableFamilies().map((f) => (
-              <button key={f.name} className="chip" onClick={() => go({ name: 'mixed', family: f.name })}>
-                {f.name}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
       {test && daysSince(test.date) >= RETEST_DAYS && (
         <div className="card accent">
           <p className="card-title">Hora de medir tu nivel</p>
@@ -465,6 +387,7 @@ export function Progress({ go }: { go: (r: Route) => void }) {
           })}
         </div>
       </div>
+      <TalkCard />
       {s.tests.length > 1 && (
         <div className="card">
           <p className="card-title">Historial de tests</p>
@@ -513,6 +436,36 @@ export function Progress({ go }: { go: (r: Route) => void }) {
         CriollEnglish · Learn English, a lo criollo · v{APP_VERSION}
         {BUILD ? ` · compilación ${BUILD}` : ' · desarrollo'}
       </p>
+    </div>
+  );
+}
+
+/** Cómo viene el habla: las últimas exposiciones, en palabras por minuto. */
+function TalkCard() {
+  const s = useAppState();
+  const all = Object.values(s.talks ?? {})
+    .flat()
+    .filter((t) => t.words > 0)
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(-8);
+  if (!all.length) return null;
+  const max = Math.max(150, ...all.map((t) => t.wpm));
+  const g = currentGoal(s);
+  return (
+    <div className="card">
+      <p className="card-title">Hablar</p>
+      <p className="small">Palabras por minuto en tus últimas exposiciones. Ahora te toca hablar {goalLabel(g.goal)}.</p>
+      <div className="bars" role="img" aria-label={`Palabras por minuto: ${all.map((t) => t.wpm).join(', ')}`}>
+        {all.map((t, i) => (
+          <div key={t.date} className={`bars-col ${i === all.length - 1 ? 'now' : ''}`}>
+            <span className="bars-num">{t.wpm}</span>
+            <span className="bars-bar">
+              <span style={{ height: `${(t.wpm / max) * 100}%` }} />
+            </span>
+            <span className="bars-label">{new Date(t.date).toLocaleDateString('es-UY', { day: 'numeric', month: 'numeric' })}</span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

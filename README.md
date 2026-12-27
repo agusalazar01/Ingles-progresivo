@@ -19,6 +19,15 @@
 
 App para aprender inglés pensada para hispanohablantes. Cada tema se apoya en el anterior, y usa los métodos con más evidencia científica.
 
+## Novedades de la versión 1.21
+
+- **Exponé un tema:** hablás solo, en voz alta, y el tiempo crece de a poco (1, 2, 3 y 4 minutos; medio minuto en A1). 24 temas con ideas y frases, una guía de qué decir en cada momento, y al final tiempo, ritmo, pausas y correcciones. Repetir el tema muestra cuánto mejoraste.
+- **Leé en voz alta:** textos para los sonidos que más cuestan (th, v, h, -ed, finales…), los modelos de Escribir y los cuentos. La app marca palabra por palabra qué se entendió y te deja practicar sueltas las que no.
+- **Camino con paisajes:** un viaje del campo a la ciudad, pasando por las sierras, el mar y el desierto rojo, de día y de noche. Se abre la sección donde estás y el resto queda plegado.
+- **El nivel del test manda** en Hoy, Camino, Escribir y Frases por estructura, y Hoy recomienda lo mismo que el Camino.
+- **Hoy más simple:** repasar, aprender y hablar, con un solo botón. Practicar pasa de 9 accesos a 4; no se sacó ninguna función.
+- **Copia de seguridad** del progreso en un archivo, en Configuración › Datos.
+
 ## Novedades de la versión 1.20
 
 - **Tres cuentos nuevos** para las secciones de conversación, fábulas de Esopo en la traducción de V. S. Vernon Jones (1912, dominio público): *The Fox and the Stork* (A2), *The Wolf and the Lamb* y *The Fox and the Crow* (B1). Ahora las 36 secciones tienen su cuento.

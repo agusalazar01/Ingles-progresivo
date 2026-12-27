@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ExerciseRunner, type RunnerItem } from '../components/ExerciseRunner';
 import { exerciseRef, recordReview } from '../lib/actions';
+import { markDaily } from '../lib/store';
 
 export function Review({ keys, title, onExit }: { keys: string[]; title: string; onExit: () => void }) {
   // Se mezclan ejercicios de distintas unidades (práctica intercalada).
@@ -47,7 +48,10 @@ export function Review({ keys, title, onExit }: { keys: string[]; title: string;
           if (r.outcome === 'skip') return;
           setStats((s) => ({ ok: s.ok + (r.outcome === 'again' ? 0 : 1), total: s.total + 1 }));
         }}
-        onDone={() => setDone(true)}
+        onDone={() => {
+          markDaily('review');
+          setDone(true);
+        }}
       />
     </div>
   );

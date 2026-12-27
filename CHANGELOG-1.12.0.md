@@ -65,6 +65,15 @@
 - Voces: todo personaje de roleplay tiene voz de hombre o de mujer; si el nombre no lo dice (Agente, Officer Brown), se elige una fija por personaje en vez de usar la voz de Oliver.
 - Correcciones de contenido: «sílabas», people/persons, consignas de backshift y futuro perfecto. Numeración de roleplays sin huecos.
 
+## 1.21.0 — hablar, camino con paisajes y nivel respetado
+
+- `content/talks.ts`, `content/readings.ts`, `lib/oral.ts`, `lib/useVoice.ts`, `screens/Talk.tsx`, `screens/ReadAloud.tsx`, `screens/Hubs.tsx`.
+- Plugin: grabación larga (`long`), transcripción por tramos de hasta 25 s cortados en silencios, tiempo hablado y pausas de más de 2 s; `saveText` para la copia; candado para no liberar el reconocimiento a mitad de un tramo.
+- Orden único: `ORDER` sale de `SECTIONS`. `nextUnit` y el paso actual del camino parten del nivel del test.
+- Los repasos sembrados por el test que están dos niveles o más por debajo no aparecen salvo que los falles.
+- `components/Scenery.tsx`: paisajes y objetos por etapa, propios. Verde = hecho, dorado = ahora, claro = abierto, gris = bloqueado.
+- Tests: `v121.test.ts`.
+
 ## 1.20.0 — camino escalonado y cuentos para conversar
 
 - Cuentos nuevos (Esopo, trad. V. S. Vernon Jones, Project Gutenberg #11339, dominio público): fox-stork → a2-talk, wolf-lamb → b1-questions, fox-crow → b1-keepgoing, cada uno con traducción, notas, preguntas, vocabulario y ejercicios.
