@@ -37,12 +37,20 @@ interface Placed {
   h: number;
 }
 
-function layout(rows: PathRow[]): { placed: Placed[]; height: number } {
+/**
+ * Etapas con paisaje en 3D (imágenes de scripts/paisajes). La imagen mide 480×1568 y se repite; el sendero ya viene
+ * dibujado y pasa por el centro de cada paso, así que ahí los carteles de unidad ocupan un paso entero (`even`).
+ */
+const REAL: Partial<Record<Level, string>> = { A1: 'campo' };
+const TILE_H = NODE_H * 16;
+const img = (name: string) => `${import.meta.env.BASE_URL}camino/${name}.webp`;
+
+function layout(rows: PathRow[], even = false): { placed: Placed[]; height: number } {
   let y = 0;
   let k = 0;
   const placed = rows.map((row) => {
-    const h = 'node' in row ? NODE_H : DIV_H;
-    const x = W / 2 + ('node' in row ? OFF[k++ % OFF.length] : 0);
+    const h = even || 'node' in row ? NODE_H : DIV_H;
+    const x = W / 2 + (even || 'node' in row ? OFF[k++ % OFF.length] : 0);
     const p = { row, x, y: y + h / 2, h };
     y += h;
     return p;
@@ -146,19 +154,28 @@ export function PathMap({ go }: { go: (r: Route) => void }) {
 
   /** La sección abierta: el paisaje arriba y el camino que sale de él. */
   const Track = ({ sec, i, k }: { sec: PathSection; i: number; k: number }) => {
-    const { placed, height } = layout(sectionRows(sec));
+    const real = REAL[sec.level];
+    const { placed, height } = layout(sectionRows(sec), !!real);
     const pts = placed.filter((p) => 'node' in p.row);
     const here_ = pts.map((p) => states.get((p.row as { node: PathNode }).node.id) ?? 'locked');
     const reach = Math.max(here_.lastIndexOf('done'), here_.indexOf('current'));
     const from = { x: W / 2 + (k % 2 ? -34 : 34), y: 6 };
     const line = smooth([from, ...pts]);
-    const walked = reach >= 0 ? smooth([from, ...pts.slice(0, reach + 1)]) : '';
+    const walked = reach >= 0 ? smooth(real ? pts.slice(0, reach + 1) : [from, ...pts.slice(0, reach + 1)]) : '';
     let prop = i;
     return (
-      <div className="pm-land">
-        <Scene level={sec.level} seed={k} className="pm-scene" />
-        <div className="pm-track" style={{ height: height + 26, width: W }}>
-          <svg className="pm-line" width={W} height={height} aria-hidden="true">
+      <div
+        className={`pm-land ${real ? 'real' : ''}`}
+        style={real ? { backgroundImage: `url(${img(`${real}-${s.settings.theme === 'dark' ? 'noche' : 'dia'}`)})`, backgroundPosition: `center ${k % 2 ? -TILE_H / 2 : 0}px` } : undefined}
+      >
+        {real ? <Air /> : <Scene level={sec.level} seed={k} className="pm-scene" />}
+        <div className="pm-track" style={{ height: height + (real ? 40 : 26), width: W }}>
+          {real && (
+            <svg className="pm-line" width={W} height={height} aria-hidden="true">
+              {walked && <path className="pm-steps" d={walked} />}
+            </svg>
+          )}
+          <svg className={`pm-line ${real ? 'off' : ''}`} width={W} height={height} aria-hidden="true">
             {/* el camino nace angosto en el horizonte */}
             <path className="pm-far-edge" d={`M${from.x - 5},-40H${from.x + 5}L${from.x + 17},8H${from.x - 17}Z`} />
             <path className="pm-far-road" d={`M${from.x - 3},-40H${from.x + 3}L${from.x + 13},9H${from.x - 13}Z`} />
@@ -170,7 +187,7 @@ export function PathMap({ go }: { go: (r: Route) => void }) {
           {placed.map((p, j) => {
             if ('divider' in p.row)
               return (
-                <p key={`d${j}`} className="pm-unit" style={{ top: p.y - 17 }}>
+                <p key={`d${j}`} className="pm-unit" style={{ top: p.y - 17, left: (p.x - W / 2) * (real ? 1 : 0), right: -(p.x - W / 2) * (real ? 1 : 0) }}>
                   <span>{p.row.divider}</span>
                 </p>
               );
@@ -194,6 +211,7 @@ export function PathMap({ go }: { go: (r: Route) => void }) {
                       <circle cx="50" cy="50" r="46" />
                     </svg>
                   )}
+                  {real && <img className="pn-token" src={img(`ficha-${st}`)} alt="" />}
                   <span className="pn-face">
                     <PathIcon name={st === 'locked' ? (TAGGED.has(n.kind) ? ICON[n.kind] : 'lock') : st === 'done' && !TAGGED.has(n.kind) ? 'check' : ICON[n.kind]} size={big ? 34 : 28} />
                   </span>
@@ -216,7 +234,7 @@ export function PathMap({ go }: { go: (r: Route) => void }) {
           })}
           {placed.map((p, j) => {
             const off = p.x - W / 2;
-            if (!('node' in p.row) || Math.abs(off) < 80) return null;
+            if (real || !('node' in p.row) || Math.abs(off) < 80) return null;
             return (
               <span key={`p${j}`} className="pm-prop" style={{ top: p.y - 50, [off > 0 ? 'left' : 'right']: 8 }}>
                 <Prop level={sec.level} i={prop++} />
@@ -333,11 +351,24 @@ export function PathMap({ go }: { go: (r: Route) => void }) {
   );
 }
 
+/** Vida sobre el paisaje: sombras de nubes de día y luciérnagas de noche. */
+function Air() {
+  return (
+    <div className="pm-air" aria-hidden="true">
+      <i className="cl a" />
+      <i className="cl b" />
+      {Array.from({ length: 14 }, (_, i) => (
+        <i key={i} className="fly" style={{ left: `${(i * 37 + 9) % 94}%`, top: `${((i * 61) % 97) + 1}%`, animationDelay: `${-(i * 1.7) % 9}s`, animationDuration: `${6 + (i % 5)}s` }} />
+      ))}
+    </div>
+  );
+}
+
 function LevelHead({ level, stats, locked, here, open, onToggle, onSkip }: { level: Level; stats: { done: number; total: number }; locked: boolean; here: boolean; open: boolean; onToggle: () => void; onSkip: () => void }) {
   const pct = Math.round((100 * stats.done) / Math.max(1, stats.total));
   return (
     <div className={`pm-level ${locked ? 'locked' : ''}`}>
-      <Scene level={level} seed={2} className="pm-level-scene" />
+      {REAL[level] ? <div className="pm-level-photo" data-level={level} /> : <Scene level={level} seed={2} className="pm-level-scene" />}
       <button className="pm-level-tap" aria-expanded={open} onClick={onToggle}>
         <span className="pm-level-top">
           <span className="pm-level-badge">{level}</span>
