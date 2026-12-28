@@ -1,4 +1,4 @@
-import sys,time; sys.path.insert(0,'/tmp/b3d'); from kit import *
+import sys,time; sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__))); from kit import *
 T0=time.time(); S=reset(); rs=np.random.RandomState(5)
 POND=(-7.3,-.215*L,3.3,5.2)   # tajamar
 def pond_d(x,y):

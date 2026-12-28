@@ -19,6 +19,11 @@
 
 App para aprender inglés pensada para hispanohablantes. Cada tema se apoya en el anterior, y usa los métodos con más evidencia científica.
 
+## Novedades de la versión 1.22
+
+- **El camino, en 3D:** cinco paisajes propios armados en 3D, de día y de noche: el campo, las sierras, el mar, el desierto rojo y la ciudad. Los pasos son medallones apoyados sobre el sendero (verde = hecho, dorado = ahora, crema = abierto, piedra = bloqueado) y cada unidad tiene su cartel de madera.
+- **Con vida:** sombras de nubes que pasan, luciérnagas de noche y una onda de luz en el paso que toca. Se apaga si el teléfono tiene las animaciones reducidas.
+
 ## Novedades de la versión 1.21
 
 - **Exponé un tema:** hablás solo, en voz alta, y el tiempo crece de a poco (1, 2, 3 y 4 minutos; medio minuto en A1). 24 temas con ideas y frases, una guía de qué decir en cada momento, y al final tiempo, ritmo, pausas y correcciones. Repetir el tema muestra cuánto mejoraste.

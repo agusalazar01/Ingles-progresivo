@@ -65,6 +65,11 @@
 - Voces: todo personaje de roleplay tiene voz de hombre o de mujer; si el nombre no lo dice (Agente, Officer Brown), se elige una fija por personaje en vez de usar la voz de Oliver.
 - Correcciones de contenido: «sílabas», people/persons, consignas de backshift y futuro perfecto. Numeración de roleplays sin huecos.
 
+## 1.22.0 — el camino en 3D
+
+- `scripts/paisajes/`: escenas procedurales de Blender (`pip install bpy`), una por etapa, más las fichas. Cada imagen mide 480×1568 puntos (al doble), empalma consigo misma y trae el sendero en la misma curva que los pasos (`OFF`, `NODE_H`). Si se cambia esa geometría hay que volver a generar las imágenes.
+- `PathMap`: los carteles de unidad ocupan un paso entero para no perder la fase de la imagen. Se quita `Scenery.tsx` (los dibujos vectoriales).
+
 ## 1.21.0 — hablar, camino con paisajes y nivel respetado
 
 - `content/talks.ts`, `content/readings.ts`, `lib/oral.ts`, `lib/useVoice.ts`, `screens/Talk.tsx`, `screens/ReadAloud.tsx`, `screens/Hubs.tsx`.

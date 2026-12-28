@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,'/tmp/b3d'); from kit import *
+import sys; sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__))); from kit import *
 S=reset(); S.render.film_transparent=True; S.render.image_settings.color_mode='RGBA'
 def lathe(prof,k=96):
     V=[];F=[];n=len(prof)

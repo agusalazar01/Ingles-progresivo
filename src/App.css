@@ -1213,33 +1213,15 @@ h1, h2, .card-title, .unit-title, .theme-head h2 { color: var(--head); }
 :root[data-theme='dark'] .pm-stop.c5 { --c: #e88b9c; --cd: #a14b5d; }
 :root[data-theme='dark'] .path-map { --done: #58b368; --done-d: #337542; --lk: #33434b; --lkd: #202c32; --lki: #8398a1; }
 
-/* Paisajes: cada etapa con su luz, de día y de noche */
-.lv-A1 { --s1: #bfe0e6; --s2: #f8e7bd; --sun-c: #f4b942; --far: #a9c489; --mid: #8bb06b; --near: #c3d79c; --g2: #dbe6bd; --leaf: #4f7d3f; --leaf2: #79a85c; --trunk: #6d4b2f; --iron: #5e6a6d; --road: #ead3a2; --edge: #c7a566; --tuft: #7fa35c; }
-.lv-A2 { --s1: #b9d8ea; --s2: #f7dcc1; --sun-c: #f2a65a; --far: #a7a9bd; --mid: #93ad79; --near: #d3cf98; --g2: #e6dfb6; --leaf: #5d8a4e; --leaf2: #86ad6a; --trunk: #97703f; --iron: #5e6a6d; --road: #e6c892; --edge: #b98f55; --tuft: #a19c58; }
-.lv-B1 { --s1: #a9dcea; --s2: #fdeccb; --sun-c: #f6c04d; --far: #6fb8c9; --mid: #519fb5; --near: #8fcbd3; --g2: #b9e0e2; --isle: #3f6f7e; --trunk: #7a5630; --sail: #fffaf0; --sail2: #f0c36c; --hull: #b2412f; --road: #f3e3b8; --edge: #c9ad72; --tuft: #ffffff; }
-.lv-B2 { --s1: #f2b27c; --s2: #fbe0ab; --sun-c: #fff0c2; --far: #b5502d; --mid: #d8854f; --near: #e6a56b; --g2: #f0c493; --rock: #8f3a1d; --leaf: #6f8f62; --leaf2: #8dac7c; --bark: #efe4d0; --iron: #6b5a4a; --road: #f7dcab; --edge: #b86b3a; --tuft: #b5663a; }
-.lv-C1 { --s1: #c3c5ea; --s2: #fbd9cb; --sun-c: #f7b48a; --far: #7280ab; --mid: #8fb0c8; --near: #c6cfe0; --g2: #dbe1ec; --lit: #ffe6a0; --iron: #4d5c80; --road: #eceaf0; --edge: #97a0bb; --tuft: #8f9bbb; }
-:root[data-theme='dark'] .lv-A1 { --s1: #10212b; --s2: #2c4a4a; --sun-c: #f3e6bd; --far: #27463a; --mid: #22402f; --near: #1d3527; --g2: #182b22; --leaf: #3c6a44; --leaf2: #568a58; --trunk: #5a412c; --iron: #8a999c; --road: #6d6147; --edge: #453d2c; --tuft: #3c5f3f; }
-:root[data-theme='dark'] .lv-A2 { --s1: #131d30; --s2: #46405a; --sun-c: #f6dfb0; --far: #363a57; --mid: #2d4038; --near: #35372a; --g2: #262a22; --leaf: #4a7748; --leaf2: #6a9560; --trunk: #6f5434; --iron: #8a999c; --road: #77684a; --edge: #4c412c; --tuft: #5c5a3a; }
-:root[data-theme='dark'] .lv-B1 { --s1: #0d1b2c; --s2: #24506a; --sun-c: #f6eccb; --far: #1c4a5f; --mid: #173f54; --near: #133646; --g2: #112b38; --isle: #0f2a38; --trunk: #6f5434; --sail: #e9dfc8; --sail2: #c79a48; --hull: #8f3828; --road: #7c7253; --edge: #3f4c4c; --tuft: #5f8ea0; }
-:root[data-theme='dark'] .lv-B2 { --s1: #1d1830; --s2: #7c3b3b; --sun-c: #f9dfa6; --far: #6d2f20; --mid: #56291f; --near: #45241b; --g2: #331d18; --rock: #4a1f15; --leaf: #52704e; --leaf2: #6c8b63; --bark: #b7a992; --iron: #a08f7e; --road: #86603f; --edge: #5a3521; --tuft: #7b4329; }
-:root[data-theme='dark'] .lv-C1 { --s1: #12142a; --s2: #45366a; --sun-c: #f5e4c4; --far: #252a4d; --mid: #1e2b48; --near: #262c40; --g2: #1c2233; --lit: #f7ce6c; --iron: #7f8cb8; --road: #626a85; --edge: #3a4159; --tuft: #475170; }
-.pm-scene, .pm-level-scene { display: block; width: 100%; background: linear-gradient(180deg, var(--s1) 0%, var(--s2) 78%); }
-.sc-stars { display: none; }
-:root[data-theme='dark'] .sc-stars { display: inline; }
-:root[data-theme='dark'] .sc-clouds { opacity: .12; }
-
 .pm-top { display: flex; align-items: baseline; justify-content: space-between; }
 .pm-top h1 { margin: 0; font-size: 28px; }
 
 /* Portada de cada etapa */
 .pm-stage { scroll-margin-top: 12px; }
-.pm-level { position: relative; border-radius: 24px; overflow: hidden; isolation: isolate; box-shadow: 0 4px 0 var(--edge), 0 12px 26px rgba(30, 40, 30, .12); }
+.pm-level { position: relative; border-radius: 24px; overflow: hidden; isolation: isolate; box-shadow: 0 4px 0 #b9a98a, 0 12px 26px rgba(30, 40, 30, .12); }
 :root[data-theme='dark'] .pm-level { box-shadow: 0 4px 0 #0b1114; }
-.pm-level-scene { position: absolute; inset: 0 0 auto 0; height: 190px; z-index: -2; }
-.pm-level { background: var(--near); }
 .pm-level::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(16, 26, 24, 0) 30%, rgba(16, 26, 24, .78) 62%, rgba(16, 26, 24, .9)); }
-.pm-level.locked .pm-level-scene { filter: saturate(.35) brightness(.94); }
+.pm-level.locked .pm-level-photo { filter: saturate(.35) brightness(.94); }
 .pm-level-tap { display: flex; flex-direction: column; justify-content: space-between; gap: 96px; width: 100%; text-align: left; background: none; border: 0; padding: 14px 16px 16px; color: #fdf6e6; }
 .pm-stage:not(.is-open) .pm-level-tap { gap: 68px; }
 .pm-level-top { display: flex; align-items: center; gap: 10px; }
@@ -1258,7 +1240,7 @@ h1, h2, .card-title, .unit-title, .theme-head h2 { color: var(--head); }
 
 /* Paradas: las secciones de la etapa, unidas por el camino */
 .pm-stops { position: relative; display: flex; flex-direction: column; gap: 10px; padding-top: 14px; }
-.pm-stops::before { content: ''; position: absolute; left: 31px; top: 0; bottom: 30px; width: 8px; border-radius: 8px; background: var(--edge); opacity: .55; }
+.pm-stops::before { content: ''; position: absolute; left: 31px; top: 0; bottom: 30px; width: 8px; border-radius: 8px; background: #b9a98a; opacity: .55; }
 .pm-stop { position: relative; border-radius: 20px; background: var(--surface); border: 2px solid var(--line); scroll-margin-top: 10px; }
 .pm-stop-head { display: flex; align-items: center; }
 .pm-stop-tap { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; text-align: left; background: none; border: 0; color: var(--ink); padding: 11px 12px; min-height: 64px; }
@@ -1283,22 +1265,10 @@ h1, h2, .card-title, .unit-title, .theme-head h2 { color: var(--head); }
 :root[data-theme='dark'] .pm-stop-bar span { background: #12201a; }
 
 /* El terreno de la sección abierta */
-.pm-land { margin-top: -12px; border-radius: 0 0 24px 24px; background: linear-gradient(180deg, var(--near) 0, var(--near) 230px, var(--g2) 520px, var(--g2) 100%); }
-.pm-scene { height: 190px; }
 .pm-track { position: relative; margin: 0 auto; }
 .pm-line { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
 .pm-line path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.pm-line .pm-far-edge { fill: var(--edge); } .pm-line .pm-far-road { fill: var(--road); }
-.pm-line .pm-road-edge, .pm-line .pm-road, .pm-line .pm-road-walked { stroke-linecap: butt; }
-.pm-road-edge { stroke: var(--edge); stroke-width: 34; }
-.pm-road { stroke: var(--road); stroke-width: 26; }
-.pm-road-walked { stroke: var(--done); stroke-width: 26; opacity: .42; }
-.pm-road-dash { stroke: #fff; stroke-width: 3; stroke-dasharray: 9 15; opacity: .8; }
-:root[data-theme='dark'] .pm-road-dash { opacity: .4; }
-.pm-unit { position: absolute; left: 0; right: 0; display: flex; justify-content: center; margin: 0; z-index: 2; pointer-events: none; }
-.pm-unit span { background: var(--surface); border: 2px solid var(--edge); color: var(--ink); font-size: 13.5px; font-weight: 700; border-radius: 10px; padding: 6px 14px; max-width: 88%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pm-prop { position: absolute; pointer-events: none; line-height: 0; }
-:root[data-theme='dark'] .pm-prop { filter: brightness(.74) saturate(.9); }
+.pm-unit { position: absolute; display: flex; justify-content: center; margin: 0; z-index: 1; pointer-events: none; }
 
 /* Nodos: medallas */
 .pn-wrap { position: absolute; width: 100px; height: 98px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
@@ -1415,7 +1385,7 @@ h1, h2, .brand { font-family: 'Fraunces', Georgia, 'Times New Roman', serif; }
 .tabs .tab-call.active .tab-icon { background: var(--sun); color: #2c2210; }
 
 /* ───── v1.22: camino con paisajes en 3D ───── */
-.pm-land.real { margin: -14px -18px 0; background-size: 480px 1568px; background-repeat: repeat-y; background-color: #3c5a22; border-radius: 0; position: relative; overflow: clip; padding-top: 0; box-shadow: inset 0 22px 26px -14px rgba(0, 0, 0, .5), inset 0 -22px 26px -14px rgba(0, 0, 0, .4); }
+.pm-land { margin: -14px -18px 0; background-size: 480px 1568px; background-repeat: repeat-y; background-image: var(--land); background-color: var(--soil); border-radius: 0; position: relative; overflow: clip; padding-top: 0; box-shadow: inset 0 22px 26px -14px rgba(0, 0, 0, .5), inset 0 -22px 26px -14px rgba(0, 0, 0, .4); }
 .pm-air { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .cl { position: absolute; width: 520px; height: 380px; border-radius: 50%; background: radial-gradient(closest-side, rgba(8, 22, 20, .34), rgba(8, 22, 20, .2) 55%, transparent); animation: cl-drift 46s linear infinite; will-change: transform; }
 .cl.a { top: 6%; } .cl.b { top: 52%; animation-delay: -21s; animation-duration: 58s; }
@@ -1425,29 +1395,37 @@ h1, h2, .brand { font-family: 'Fraunces', Georgia, 'Times New Roman', serif; }
 :root[data-theme='dark'] .cl { opacity: .5; }
 @keyframes fly { 0%, 100% { opacity: 0; transform: translate(0, 0); } 30% { opacity: .95; } 50% { opacity: .15; transform: translate(26px, -30px); } 70% { opacity: .9; } }
 @media (prefers-reduced-motion: reduce) { .cl, .fly { animation: none; } }
-.pm-line.off { display: none; }
 .pm-line .pm-steps { stroke: #fff4d2; stroke-width: 6; stroke-dasharray: 0 13; opacity: .92; filter: drop-shadow(0 1px 1px rgba(40, 24, 8, .6)); }
-.real .pn, .real .pn.big { width: 76px; height: 64px; background: none; box-shadow: none; border-radius: 50%; }
-.real .pn-token { position: absolute; left: -10px; top: -18px; width: 109px; max-width: none; pointer-events: none; transition: transform .08s ease; }
-.real .pn.big .pn-token { left: -24px; top: -29px; width: 138px; }
-.real .pn-face, .real .pn.big .pn-face { height: auto; inset: 0; background: none; box-shadow: none !important; transform: scaleY(.78); --ink-node: #fff; }
-.real .pn:active .pn-face, .real .pn.picked .pn-face { transform: translateY(3px) scaleY(.78); }
-.real .pn:active .pn-token, .real .pn.picked .pn-token { transform: translateY(3px); }
-.real .pn .pn-face { color: #fff; filter: drop-shadow(0 2px 1px rgba(10, 40, 18, .55)); }
-.real .pn.s-current .pn-face { color: #3a2503; filter: none; }
-.real .pn.s-open .pn-face { color: #6a4512; filter: none; }
-.real .pn.s-locked .pn-face { color: #3d372f; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .25)); }
-.real .pn.k-postcard { transform: none; }
-.real .pn-ring, .real .pn.big .pn-ring { display: block; left: -22px; top: -28px; width: 120px; height: 120px; transform: scaleY(.766); }
-.real .pn-ring circle { stroke: #ffd766; stroke-width: 3; stroke-dasharray: none; animation: pn-wave 2.4s ease-out infinite; }
+.pm-land .pn, .pm-land .pn.big { width: 76px; height: 64px; background: none; box-shadow: none; border-radius: 50%; }
+.pm-land .pn-token { position: absolute; left: -10px; top: -18px; width: 109px; max-width: none; pointer-events: none; transition: transform .08s ease; }
+.pm-land .pn.big .pn-token { left: -24px; top: -29px; width: 138px; }
+.pm-land .pn-face, .pm-land .pn.big .pn-face { height: auto; inset: 0; background: none; box-shadow: none !important; transform: scaleY(.78); --ink-node: #fff; }
+.pm-land .pn:active .pn-face, .pm-land .pn.picked .pn-face { transform: translateY(3px) scaleY(.78); }
+.pm-land .pn:active .pn-token, .pm-land .pn.picked .pn-token { transform: translateY(3px); }
+.pm-land .pn .pn-face { color: #fff; filter: drop-shadow(0 2px 1px rgba(10, 40, 18, .55)); }
+.pm-land .pn.s-current .pn-face { color: #3a2503; filter: none; }
+.pm-land .pn.s-open .pn-face { color: #6a4512; filter: none; }
+.pm-land .pn.s-locked .pn-face { color: #3d372f; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .25)); }
+.pm-land .pn.k-postcard { transform: none; }
+.pm-land .pn-ring, .pm-land .pn.big .pn-ring { display: block; left: -22px; top: -28px; width: 120px; height: 120px; transform: scaleY(.766); }
+.pm-land .pn-ring circle { stroke: #ffd766; stroke-width: 3; stroke-dasharray: none; animation: pn-wave 2.4s ease-out infinite; }
 @keyframes pn-wave { from { transform: scale(.74); opacity: .95; } to { transform: scale(1.06); opacity: 0; } }
-.real .pn-bubble { top: -20px; }
-.real .pn-tag { bottom: -4px; }
-.real .pn-pop { top: 88px; }
-:root[data-theme='dark'] .real .pn-token { filter: brightness(.86); }
+.pm-land .pn-bubble { top: -20px; }
+.pm-land .pn-tag { bottom: -4px; }
+.pm-land .pn-pop { top: 88px; }
+:root[data-theme='dark'] .pm-land .pn-token { filter: brightness(.86); }
 /* cartel de madera de cada unidad */
-.real .pm-unit { z-index: 1; }
-.real .pm-unit span { background: linear-gradient(180deg, #8a5d34, #6d4524); border: 0; color: #fff3da; border-radius: 6px; padding: 8px 16px; box-shadow: inset 0 1px 0 rgba(255, 226, 180, .45), inset 0 -2px 0 rgba(50, 26, 8, .5), 5px 8px 9px rgba(15, 20, 5, .45); text-shadow: 0 1px 1px rgba(40, 20, 5, .8); }
+.pm-land .pm-unit { z-index: 1; }
+.pm-land .pm-unit span { background: linear-gradient(180deg, #8a5d34, #6d4524); border: 0; color: #fff3da; border-radius: 6px; padding: 8px 16px; box-shadow: inset 0 1px 0 rgba(255, 226, 180, .45), inset 0 -2px 0 rgba(50, 26, 8, .5), 5px 8px 9px rgba(15, 20, 5, .45); text-shadow: 0 1px 1px rgba(40, 20, 5, .8); }
 .pm-level-photo { position: absolute; inset: 0; z-index: -2; background-size: cover; }
-.pm-level-photo[data-level='A1'] { background-image: url('/camino/campo-dia.webp'); background-size: 112%; background-position: 50% 18%; }
-:root[data-theme='dark'] .pm-level-photo[data-level='A1'] { background-image: url('/camino/campo-noche.webp'); }
+.lv-A1 { --land: url('/camino/campo-dia.webp'); --soil: #3c5a22; }
+:root[data-theme='dark'] .lv-A1 { --land: url('/camino/campo-noche.webp'); --soil: #16241a; }
+.lv-A2 { --land: url('/camino/sierras-dia.webp'); --soil: #6f6a35; }
+:root[data-theme='dark'] .lv-A2 { --land: url('/camino/sierras-noche.webp'); --soil: #1f2620; }
+.lv-B1 { --land: url('/camino/mar-dia.webp'); --soil: #d9c596; }
+:root[data-theme='dark'] .lv-B1 { --land: url('/camino/mar-noche.webp'); --soil: #5a6470; }
+.lv-B2 { --land: url('/camino/desierto-dia.webp'); --soil: #a94f29; }
+:root[data-theme='dark'] .lv-B2 { --land: url('/camino/desierto-noche.webp'); --soil: #4a2018; }
+.lv-C1 { --land: url('/camino/ciudad-dia.webp'); --soil: #5a7d2e; }
+:root[data-theme='dark'] .lv-C1 { --land: url('/camino/ciudad-noche.webp'); --soil: #1c2b22; }
+.pm-level-photo { background-image: var(--land); background-size: 112%; background-position: 50% 18%; }
